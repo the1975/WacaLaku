@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import { Providers } from "@/components/providers";
+import { isAuthConfigured } from "@/lib/auth";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -20,10 +21,12 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const authEnabled = isAuthConfigured();
+
   return (
     <html lang="id" className={plusJakarta.variable}>
       <body className="font-sans">
-        <Providers>{children}</Providers>
+        <Providers authEnabled={authEnabled}>{children}</Providers>
       </body>
     </html>
   );

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { signIn, signOut, useSession } from "next-auth/react";
 import { toast } from "sonner";
 import type { ColumnMapping } from "@/core";
 import { computeComparison } from "@/core";
@@ -11,8 +12,11 @@ import { CompareTab } from "@/components/dashboard/compare-tab";
 import { DashboardNav } from "@/components/dashboard/dashboard-nav";
 import { HourlyChart } from "@/components/dashboard/hourly-chart";
 import { KpiRow } from "@/components/dashboard/kpi-row";
+import { ReportsArchiveModal } from "@/components/dashboard/reports-archive-modal";
+import { SaveReportModal } from "@/components/dashboard/save-report-modal";
 import { TimePatternTab } from "@/components/dashboard/time-pattern-tab";
 import type { DashboardTab } from "@/components/dashboard/types";
+import { useAuthConfig } from "@/components/providers";
 import {
   getDemoWorkspace,
   readWorkspace,
@@ -23,12 +27,21 @@ import {
 } from "@/lib/analysis-store";
 import { formatNumberId, inferPeriodLabel } from "@/lib/format";
 import { exportAnalysisPdf } from "@/lib/pdf-export";
+import {
+  deleteSavedReport,
+  fetchSavedReports,
+  saveReportToCloud,
+  type SavedReportRecord,
+} from "@/lib/reports-client";
 import { AnalyticsWorkerClient } from "@/lib/worker-client";
 import type { ParsedPayload } from "@/workers/analytics.worker";
 
 type UploadTarget = "current" | "baseline";
 
 export default function DashboardPage() {
+  const { data: session } = useSession();
+  const { authEnabled } = useAuthConfig();
+
   const fileInputRef = useRef<HTMLInputElement>(null);
   const workerRef = useRef<AnalyticsWorkerClient | null>(null);
   const hasShownIntroRef = useRef(false);
@@ -42,6 +55,16 @@ export default function DashboardPage() {
   const [parsedPayload, setParsedPayload] = useState<ParsedPayload | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+
+  const [saveModalOpen, setSaveModalOpen] = useState(false);
+  const [isSavingReport, setIsSavingReport] = useState(false);
+
+  const [archiveModalOpen, setArchiveModalOpen] = useState(false);
+  const [archivedReports, setArchivedReports] = useState<SavedReportRecord[]>([]);
+  const [isLoadingArchive, setIsLoadingArchive] = useState(false);
+  const [deletingReportId, setDeletingReportId] = useState<string | null>(null);
+
+  const isAuthenticated = Boolean(session?.user?.id);
 
   useEffect(() => {
     const existing = readWorkspace();
@@ -62,6 +85,104 @@ export default function DashboardPage() {
       return () => clearTimeout(timer);
     }
   }, [workspace]);
+
+  const loadArchive = useCallback(async () => {
+    if (!isAuthenticated) return;
+    setIsLoadingArchive(true);
+    try {
+      const list = await fetchSavedReports();
+      setArchivedReports(list);
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Gagal memuat arsip laporan."
+      );
+    } finally {
+      setIsLoadingArchive(false);
+    }
+  }, [isAuthenticated]);
+
+  const handleSignIn = () => {
+    if (!authEnabled) {
+      toast.info(
+        "Isi AUTH_SECRET, AUTH_GOOGLE_ID, dan AUTH_GOOGLE_SECRET di .env.local dulu."
+      );
+      return;
+    }
+    void signIn("google", { callbackUrl: "/dashboard" });
+  };
+
+  const handleSignOut = () => {
+    void signOut({ callbackUrl: "/dashboard" });
+  };
+
+  const handleOpenArchive = () => {
+    setArchiveModalOpen(true);
+    if (isAuthenticated) {
+      void loadArchive();
+    }
+  };
+
+  const handleSaveReport = async (label: string) => {
+    if (!workspace) return;
+    setIsSavingReport(true);
+    const toastId = toast.loading("Menyimpan ringkasan ke arsip...");
+    try {
+      const created = await saveReportToCloud(label, workspace.current);
+      setArchivedReports((prev) => [created, ...prev]);
+      setSaveModalOpen(false);
+      toast.success(`Laporan "${created.label}" tersimpan`, { id: toastId });
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Gagal menyimpan laporan.",
+        { id: toastId }
+      );
+    } finally {
+      setIsSavingReport(false);
+    }
+  };
+
+  const handleDeleteReport = async (id: string) => {
+    setDeletingReportId(id);
+    const toastId = toast.loading("Menghapus laporan...");
+    try {
+      await deleteSavedReport(id);
+      setArchivedReports((prev) => prev.filter((item) => item.id !== id));
+      toast.success("Laporan dihapus dari arsip", { id: toastId });
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Gagal menghapus laporan.",
+        { id: toastId }
+      );
+    } finally {
+      setDeletingReportId(null);
+    }
+  };
+
+  const handleOpenSavedAsCurrent = (report: SavedReportRecord) => {
+    const updated = saveUploadedWorkspace(report.summaryJson);
+    hasShownIntroRef.current = false;
+    setAnimateIntro(true);
+    setWorkspace(updated);
+    setActiveTab("ringkasan");
+    setArchiveModalOpen(false);
+    toast.success(`Laporan "${report.label}" dibuka`);
+  };
+
+  const handleOpenSavedAsBaseline = (report: SavedReportRecord) => {
+    if (!workspace) return;
+    const updated: StoredWorkspace = {
+      ...workspace,
+      isDemo: false,
+      baseline: report.summaryJson,
+      comparison: computeComparison(report.summaryJson, workspace.current),
+      savedAt: new Date().toISOString(),
+    };
+    saveWorkspace(updated);
+    setWorkspace(updated);
+    setActiveTab("bandingkan");
+    setArchiveModalOpen(false);
+    toast.success(`Pembanding "${report.label}" aktif`);
+  };
 
   const openFilePicker = (target: UploadTarget) => {
     setUploadTarget(target);
@@ -187,10 +308,10 @@ export default function DashboardPage() {
         periodLabel={current.periodLabel}
         sourceLabel={current.sourceFile}
         isDemo={isDemo}
+        user={session?.user ?? null}
         onUploadClick={() => openFilePicker("current")}
-        onSaveClick={() =>
-          toast.info("Arsip laporan cloud akan aktif di tahap Neon + Auth.")
-        }
+        onSaveClick={() => setSaveModalOpen(true)}
+        onArchiveClick={handleOpenArchive}
         onExportPdfClick={async () => {
           const toastId = toast.loading("Menyiapkan laporan PDF A4...");
           try {
@@ -203,6 +324,8 @@ export default function DashboardPage() {
             );
           }
         }}
+        onSignInClick={handleSignIn}
+        onSignOutClick={handleSignOut}
       />
 
       <input
@@ -273,6 +396,32 @@ export default function DashboardPage() {
         isSubmitting={isAnalyzing}
         onClose={() => setModalOpen(false)}
         onConfirm={handleConfirmMapping}
+      />
+
+      <SaveReportModal
+        open={saveModalOpen}
+        defaultLabel={`Laporan ${current.periodLabel}`}
+        isAuthenticated={isAuthenticated}
+        authEnabled={authEnabled}
+        isSaving={isSavingReport}
+        onClose={() => setSaveModalOpen(false)}
+        onSignIn={handleSignIn}
+        onSave={handleSaveReport}
+      />
+
+      <ReportsArchiveModal
+        open={archiveModalOpen}
+        isAuthenticated={isAuthenticated}
+        authEnabled={authEnabled}
+        reports={archivedReports}
+        isLoading={isLoadingArchive}
+        deletingId={deletingReportId}
+        onClose={() => setArchiveModalOpen(false)}
+        onSignIn={handleSignIn}
+        onRefresh={() => void loadArchive()}
+        onOpenReport={handleOpenSavedAsCurrent}
+        onCompareReport={handleOpenSavedAsBaseline}
+        onDeleteReport={(id) => void handleDeleteReport(id)}
       />
     </div>
   );

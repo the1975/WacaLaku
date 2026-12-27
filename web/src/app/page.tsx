@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { signIn, useSession } from "next-auth/react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Download,
@@ -13,6 +15,7 @@ import {
 import { toast } from "sonner";
 import type { ColumnMapping } from "@/core";
 import { BrandLogo } from "@/components/brand-logo";
+import { useAuthConfig } from "@/components/providers";
 import { ColumnMappingModal } from "@/components/column-mapping-modal";
 import {
   saveDemoWorkspace,
@@ -25,6 +28,8 @@ import { cn } from "@/lib/utils";
 
 export default function HomePage() {
   const router = useRouter();
+  const { data: session } = useSession();
+  const { authEnabled } = useAuthConfig();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const workerRef = useRef<AnalyticsWorkerClient | null>(null);
   const privacyRef = useRef<HTMLDivElement>(null);
@@ -149,15 +154,30 @@ export default function HomePage() {
               <Download className="h-3.5 w-3.5" />
               <span>Template CSV</span>
             </a>
-            <button
-              type="button"
-              onClick={() =>
-                toast.info("Login Google akan aktif di tahap arsip cloud.")
-              }
-              className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-graphite transition hover:bg-slate-50"
-            >
-              Masuk
-            </button>
+            {session?.user ? (
+              <Link
+                href="/dashboard"
+                className="rounded-xl bg-graphite px-3 py-2 text-xs font-semibold text-white transition hover:bg-graphite-hover"
+              >
+                Buka Dashboard
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  if (!authEnabled) {
+                    toast.info(
+                      "Isi AUTH_SECRET, AUTH_GOOGLE_ID, dan AUTH_GOOGLE_SECRET di .env.local dulu."
+                    );
+                    return;
+                  }
+                  void signIn("google", { callbackUrl: "/dashboard" });
+                }}
+                className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-graphite transition hover:bg-slate-50"
+              >
+                Masuk
+              </button>
+            )}
           </div>
         </div>
       </header>

@@ -4,11 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  Archive,
   ArrowLeftRight,
   BarChart3,
   Clock,
   Download,
   FolderDown,
+  Home,
+  LogIn,
   LogOut,
   Menu,
   Plus,
@@ -28,15 +31,25 @@ const TAB_ICONS: Record<DashboardTab, typeof BarChart3> = {
   bandingkan: ArrowLeftRight,
 };
 
+export interface NavUserInfo {
+  name?: string | null;
+  email?: string | null;
+  image?: string | null;
+}
+
 interface DashboardNavProps {
   activeTab: DashboardTab;
   onTabChange: (tab: DashboardTab) => void;
   periodLabel: string;
   sourceLabel: string;
   isDemo: boolean;
+  user: NavUserInfo | null;
   onUploadClick: () => void;
   onSaveClick: () => void;
+  onArchiveClick: () => void;
   onExportPdfClick: () => void;
+  onSignInClick: () => void;
+  onSignOutClick: () => void;
 }
 
 function shortPeriod(label: string): string {
@@ -46,35 +59,45 @@ function shortPeriod(label: string): string {
   return `${month} ${parts.slice(1).join(" ")}`;
 }
 
-export function DashboardNav({
-  activeTab,
-  onTabChange,
-  periodLabel,
-  sourceLabel,
+interface AvatarDropdownProps {
+  user: NavUserInfo | null;
+  isDemo: boolean;
+  sourceLabel: string;
+  compact?: boolean;
+  showMobileActions?: boolean;
+  onSaveClick: () => void;
+  onArchiveClick: () => void;
+  onExportPdfClick: () => void;
+  onSignInClick: () => void;
+  onSignOutClick: () => void;
+}
+
+function AvatarDropdown({
+  user,
   isDemo,
-  onUploadClick,
+  sourceLabel,
+  compact = false,
+  showMobileActions = false,
   onSaveClick,
+  onArchiveClick,
   onExportPdfClick,
-}: DashboardNavProps) {
-  const [tabletMenuOpen, setTabletMenuOpen] = useState(false);
-  const [avatarOpen, setAvatarOpen] = useState(false);
-  const tabletMenuRef = useRef<HTMLDivElement>(null);
-  const avatarRef = useRef<HTMLDivElement>(null);
+  onSignInClick,
+  onSignOutClick,
+}: AvatarDropdownProps) {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setTabletMenuOpen(false);
-        setAvatarOpen(false);
-      }
+      if (e.key === "Escape") setOpen(false);
     };
     const onClickOutside = (e: MouseEvent) => {
-      const target = e.target as Node;
-      if (tabletMenuRef.current && !tabletMenuRef.current.contains(target)) {
-        setTabletMenuOpen(false);
-      }
-      if (avatarRef.current && !avatarRef.current.contains(target)) {
-        setAvatarOpen(false);
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(e.target as Node)
+      ) {
+        setOpen(false);
       }
     };
     document.addEventListener("keydown", onKeyDown);
@@ -83,64 +106,170 @@ export function DashboardNav({
       document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("mousedown", onClickOutside);
     };
-  }, []);
+  }, [open]);
 
-  const renderAvatarMenu = (alignClass = "right-0") => (
-    <AnimatePresence>
-      {avatarOpen && (
-        <motion.div
-          initial={{ opacity: 0, y: 6, scale: 0.97 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: 4, scale: 0.97 }}
-          transition={{ duration: 0.15 }}
-          className={cn(
-            "absolute top-full z-50 mt-2 w-56 rounded-2xl border border-slate-200/80 bg-white/95 p-2 shadow-bento-dark backdrop-blur-xl",
-            alignClass
-          )}
-        >
-          <div className="rounded-xl bg-slate-50 px-3 py-2">
-            <p className="text-xs font-semibold text-[#181C24]">
-              {isDemo ? "Mode Demo" : "Sesi Lokal"}
-            </p>
-            <p className="mt-0.5 truncate text-[11px] text-slate-500">
-              {sourceLabel}
-            </p>
-          </div>
-          <div className="my-1.5 h-px bg-slate-200/70" />
-          <button
-            type="button"
-            onClick={() => {
-              setAvatarOpen(false);
-              onSaveClick();
-            }}
-            className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-brand-soft hover:text-brand md:hidden"
+  return (
+    <div ref={containerRef} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-label="Menu akun dan arsip"
+        className={cn(
+          "flex items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-brand-soft text-brand transition hover:border-brand/40",
+          compact ? "h-8 w-8" : "h-9 w-9"
+        )}
+      >
+        {user?.image ? (
+          <img
+            src={user.image}
+            alt={user.name ?? "Profil"}
+            referrerPolicy="no-referrer"
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <User className={compact ? "h-3.5 w-3.5" : "h-4 w-4"} />
+        )}
+      </button>
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, y: 6, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 4, scale: 0.97 }}
+            transition={{ duration: 0.15 }}
+            className="absolute right-0 top-full z-50 mt-2 w-60 rounded-2xl border border-slate-200/80 bg-white/95 p-2 shadow-bento-dark backdrop-blur-xl"
           >
-            <FolderDown className="h-3.5 w-3.5" />
-            Simpan Laporan
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setAvatarOpen(false);
-              onExportPdfClick();
-            }}
-            className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-brand-soft hover:text-brand md:hidden"
-          >
-            <Download className="h-3.5 w-3.5" />
-            Export PDF
-          </button>
-          <Link
-            href="/"
-            onClick={() => setAvatarOpen(false)}
-            className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-100"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            Kembali ke Beranda
-          </Link>
-        </motion.div>
-      )}
-    </AnimatePresence>
+            <div className="rounded-xl bg-slate-50 px-3 py-2">
+              <p className="truncate text-xs font-semibold text-[#181C24]">
+                {user?.name ?? (isDemo ? "Mode Demo" : "Sesi Tamu")}
+              </p>
+              <p className="mt-0.5 truncate text-[11px] text-slate-500">
+                {user?.email ?? sourceLabel}
+              </p>
+            </div>
+
+            <div className="my-1.5 h-px bg-slate-200/70" />
+
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                onArchiveClick();
+              }}
+              className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-brand-soft hover:text-brand"
+            >
+              <Archive className="h-3.5 w-3.5" />
+              Arsip Laporan
+            </button>
+
+            {showMobileActions && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpen(false);
+                    onSaveClick();
+                  }}
+                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-brand-soft hover:text-brand"
+                >
+                  <FolderDown className="h-3.5 w-3.5" />
+                  Simpan Laporan
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpen(false);
+                    onExportPdfClick();
+                  }}
+                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-brand-soft hover:text-brand"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  Export PDF
+                </button>
+              </>
+            )}
+
+            <Link
+              href="/"
+              onClick={() => setOpen(false)}
+              className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-100"
+            >
+              <Home className="h-3.5 w-3.5" />
+              Kembali ke Beranda
+            </Link>
+
+            <div className="my-1.5 h-px bg-slate-200/70" />
+
+            {user ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  onSignOutClick();
+                }}
+                className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-delta-neg transition hover:bg-rose-50"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                Keluar Akun
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  onSignInClick();
+                }}
+                className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-brand transition hover:bg-brand-soft"
+              >
+                <LogIn className="h-3.5 w-3.5" />
+                Masuk Google
+              </button>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
   );
+}
+
+export function DashboardNav({
+  activeTab,
+  onTabChange,
+  periodLabel,
+  sourceLabel,
+  isDemo,
+  user,
+  onUploadClick,
+  onSaveClick,
+  onArchiveClick,
+  onExportPdfClick,
+  onSignInClick,
+  onSignOutClick,
+}: DashboardNavProps) {
+  const [tabletMenuOpen, setTabletMenuOpen] = useState(false);
+  const tabletMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!tabletMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setTabletMenuOpen(false);
+    };
+    const onClickOutside = (e: MouseEvent) => {
+      if (
+        tabletMenuRef.current &&
+        !tabletMenuRef.current.contains(e.target as Node)
+      ) {
+        setTabletMenuOpen(false);
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("mousedown", onClickOutside);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("mousedown", onClickOutside);
+    };
+  }, [tabletMenuOpen]);
 
   const compactPeriod = shortPeriod(periodLabel);
 
@@ -186,17 +315,16 @@ export function DashboardNav({
                   <Download className="h-3.5 w-3.5" />
                   Export PDF
                 </button>
-                <div ref={avatarRef} className="relative">
-                  <button
-                    type="button"
-                    onClick={() => setAvatarOpen((v) => !v)}
-                    aria-label="Info sesi"
-                    className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-brand-soft text-brand transition hover:border-brand/40"
-                  >
-                    <User className="h-4 w-4" />
-                  </button>
-                  {renderAvatarMenu()}
-                </div>
+                <AvatarDropdown
+                  user={user}
+                  isDemo={isDemo}
+                  sourceLabel={sourceLabel}
+                  onSaveClick={onSaveClick}
+                  onArchiveClick={onArchiveClick}
+                  onExportPdfClick={onExportPdfClick}
+                  onSignInClick={onSignInClick}
+                  onSignOutClick={onSignOutClick}
+                />
               </div>
             </div>
 
@@ -276,13 +404,16 @@ export function DashboardNav({
                 <Download className="h-3.5 w-3.5" />
                 Export PDF
               </button>
-              <Link
-                href="/"
-                aria-label="Kembali ke beranda"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-brand-soft text-brand"
-              >
-                <User className="h-4 w-4" />
-              </Link>
+              <AvatarDropdown
+                user={user}
+                isDemo={isDemo}
+                sourceLabel={sourceLabel}
+                onSaveClick={onSaveClick}
+                onArchiveClick={onArchiveClick}
+                onExportPdfClick={onExportPdfClick}
+                onSignInClick={onSignInClick}
+                onSignOutClick={onSignOutClick}
+              />
             </div>
 
             <AnimatePresence>
@@ -337,6 +468,17 @@ export function DashboardNav({
                     type="button"
                     onClick={() => {
                       setTabletMenuOpen(false);
+                      onArchiveClick();
+                    }}
+                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-100"
+                  >
+                    <Archive className="h-3.5 w-3.5" />
+                    Arsip Laporan
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTabletMenuOpen(false);
                       onExportPdfClick();
                     }}
                     className="mt-1 flex w-full items-center justify-center gap-1.5 rounded-xl bg-graphite px-3 py-2 text-xs font-semibold text-white transition hover:bg-graphite-hover"
@@ -360,17 +502,18 @@ export function DashboardNav({
               </span>
             </div>
 
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => setAvatarOpen((v) => !v)}
-                aria-label="Menu sesi"
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-brand-soft text-brand"
-              >
-                <User className="h-3.5 w-3.5" />
-              </button>
-              {renderAvatarMenu()}
-            </div>
+            <AvatarDropdown
+              user={user}
+              isDemo={isDemo}
+              sourceLabel={sourceLabel}
+              compact
+              showMobileActions
+              onSaveClick={onSaveClick}
+              onArchiveClick={onArchiveClick}
+              onExportPdfClick={onExportPdfClick}
+              onSignInClick={onSignInClick}
+              onSignOutClick={onSignOutClick}
+            />
           </div>
         </div>
       </header>
@@ -394,9 +537,7 @@ export function DashboardNav({
                 title={tab.label}
                 className={cn(
                   "relative flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-150",
-                  isActive
-                    ? "text-white"
-                    : "text-slate-300 hover:text-white"
+                  isActive ? "text-white" : "text-slate-300 hover:text-white"
                 )}
               >
                 {isActive && (
