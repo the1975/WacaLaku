@@ -16,7 +16,6 @@ import { toast } from "sonner";
 import type { ColumnMapping } from "@/core";
 import { BrandLogo } from "@/components/brand-logo";
 import { ColumnMappingModal } from "@/components/column-mapping-modal";
-import { LandingDashboardPreview } from "@/components/landing-dashboard-preview";
 import { useAuthConfig } from "@/components/providers";
 import {
   saveDemoWorkspace,
@@ -143,10 +142,10 @@ export default function HomePage() {
   const busy = isParsing || isAnalyzing;
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-[100dvh] flex-col">
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/80 backdrop-blur-md">
-        <div className="mx-auto flex h-13 max-w-6xl items-center justify-between px-3.5 py-2.5 sm:h-15 sm:px-6">
-          <BrandLogo />
+        <div className="mx-auto flex h-12 max-w-6xl items-center justify-between px-3.5 sm:h-14 sm:px-6">
+          <BrandLogo compact />
           <div className="flex items-center gap-1.5 sm:gap-2.5">
             <a
               href="/data/template_wacalaku.csv"
@@ -184,19 +183,19 @@ export default function HomePage() {
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center px-4 py-8 sm:px-6 sm:py-12">
+      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center px-4 py-4 sm:px-6 sm:py-8">
         <motion.div
-          initial={{ opacity: 0, y: 10 }}
+          initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
           className="w-full text-center"
         >
-          <h1 className="text-2xl font-bold tracking-tight text-[#181C24] sm:text-4xl lg:text-5xl sm:leading-[1.12]">
+          <h1 className="text-[26px] font-bold leading-[1.16] tracking-tight text-[#181C24] sm:text-4xl lg:text-5xl lg:leading-[1.12]">
             Ubah CSV Kasir Jadi{" "}
             <span className="text-brand">Strategi Bundling</span>
           </h1>
 
-          <div className="mt-5 flex flex-col items-center justify-center gap-2.5 sm:mt-6 sm:flex-row sm:gap-3">
+          <div className="mt-5 flex flex-col items-center justify-center gap-2 sm:mt-6 sm:flex-row sm:gap-3">
             <button
               type="button"
               disabled={busy}
@@ -218,7 +217,6 @@ export default function HomePage() {
             </button>
           </div>
 
-          {/* Tanpa atribut accept agar file .csv di Android File Picker tidak abu-abu */}
           <input
             ref={fileInputRef}
             type="file"
@@ -261,7 +259,10 @@ export default function HomePage() {
                 isDragging ? "bg-brand text-white" : "bg-brand-soft text-brand"
               )}
             >
-              <FileSpreadsheet className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={1.8} />
+              <FileSpreadsheet
+                className="h-5 w-5 sm:h-6 sm:w-6"
+                strokeWidth={1.8}
+              />
             </div>
             <p className="mt-2.5 text-xs font-semibold text-[#181C24] sm:mt-3 sm:text-sm">
               Tarik file ke sini atau klik untuk memilih
@@ -296,8 +297,6 @@ export default function HomePage() {
               )}
             </AnimatePresence>
           </div>
-
-          <LandingDashboardPreview onTryDemo={handleTryDemo} />
         </motion.div>
       </main>
 

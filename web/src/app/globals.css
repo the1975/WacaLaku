@@ -6,7 +6,8 @@
   body {
     @apply bg-canvas text-[#181C24] antialiased selection:bg-brand-soft selection:text-brand;
     background-image: radial-gradient(circle at top right, #eef2ff 0%, #f3f4f9 45%, #f8fafc 100%);
-    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: clip;
   }
 }
 
