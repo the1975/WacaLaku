@@ -22,6 +22,7 @@ import {
   type StoredWorkspace,
 } from "@/lib/analysis-store";
 import { formatNumberId, inferPeriodLabel } from "@/lib/format";
+import { exportAnalysisPdf } from "@/lib/pdf-export";
 import { AnalyticsWorkerClient } from "@/lib/worker-client";
 import type { ParsedPayload } from "@/workers/analytics.worker";
 
@@ -190,9 +191,18 @@ export default function DashboardPage() {
         onSaveClick={() =>
           toast.info("Arsip laporan cloud akan aktif di tahap Neon + Auth.")
         }
-        onExportPdfClick={() =>
-          toast.info("Export PDF A4 akan ditambahkan di tahap berikutnya.")
-        }
+        onExportPdfClick={async () => {
+          const toastId = toast.loading("Menyiapkan laporan PDF A4...");
+          try {
+            const fileName = await exportAnalysisPdf(current, comparison);
+            toast.success(`PDF tersimpan · ${fileName}`, { id: toastId });
+          } catch (err) {
+            toast.error(
+              err instanceof Error ? err.message : "Gagal membuat laporan PDF.",
+              { id: toastId }
+            );
+          }
+        }}
       />
 
       <input
