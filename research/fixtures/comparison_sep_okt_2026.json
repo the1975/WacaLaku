@@ -1,0 +1,10 @@
+{
+  "baselinePeriod": "September 2026",
+  "currentPeriod": "Oktober 2026",
+  "deltas": {
+    "totalRevenuePct": 10.04,
+    "totalReceiptsPct": 18.22,
+    "averageBasketValuePct": -6.92,
+    "averageItemsPerReceiptDiff": -0.14
+  }
+}
