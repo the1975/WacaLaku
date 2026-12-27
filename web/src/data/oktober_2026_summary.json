@@ -1,0 +1,1155 @@
+{
+  "periodLabel": "Oktober 2026",
+  "sourceFile": "transaksi_oktober_2026.csv",
+  "cleaning": {
+    "rawRows": 2424,
+    "validRows": 2418,
+    "skippedRows": 6,
+    "fillDownRows": 366
+  },
+  "kpi": {
+    "totalRevenue": 68129000.0,
+    "totalReceipts": 1557,
+    "averageBasketValue": 43756.58,
+    "averageItemsPerReceipt": 1.86,
+    "totalItemsSold": 2900,
+    "uniqueMenuCount": 13
+  },
+  "timePattern": {
+    "peakHour": 19,
+    "quietWindow": {
+      "startHour": 14,
+      "endHour": 17,
+      "label": "14:00-17:00"
+    },
+    "quietThreshold": 68.12,
+    "hourlyDistribution": [
+      {
+        "hour": 7,
+        "label": "07:00",
+        "receiptCount": 37,
+        "revenue": 1682000.0,
+        "isQuietHour": true
+      },
+      {
+        "hour": 8,
+        "label": "08:00",
+        "receiptCount": 82,
+        "revenue": 3482000.0,
+        "isQuietHour": false
+      },
+      {
+        "hour": 9,
+        "label": "09:00",
+        "receiptCount": 153,
+        "revenue": 6861000.0,
+        "isQuietHour": false
+      },
+      {
+        "hour": 10,
+        "label": "10:00",
+        "receiptCount": 140,
+        "revenue": 6054000.0,
+        "isQuietHour": false
+      },
+      {
+        "hour": 11,
+        "label": "11:00",
+        "receiptCount": 109,
+        "revenue": 4817000.0,
+        "isQuietHour": false
+      },
+      {
+        "hour": 12,
+        "label": "12:00",
+        "receiptCount": 166,
+        "revenue": 7224000.0,
+        "isQuietHour": false
+      },
+      {
+        "hour": 13,
+        "label": "13:00",
+        "receiptCount": 127,
+        "revenue": 5444000.0,
+        "isQuietHour": false
+      },
+      {
+        "hour": 14,
+        "label": "14:00",
+        "receiptCount": 49,
+        "revenue": 1909000.0,
+        "isQuietHour": true
+      },
+      {
+        "hour": 15,
+        "label": "15:00",
+        "receiptCount": 37,
+        "revenue": 1692000.0,
+        "isQuietHour": true
+      },
+      {
+        "hour": 16,
+        "label": "16:00",
+        "receiptCount": 48,
+        "revenue": 2016000.0,
+        "isQuietHour": true
+      },
+      {
+        "hour": 17,
+        "label": "17:00",
+        "receiptCount": 45,
+        "revenue": 2058000.0,
+        "isQuietHour": true
+      },
+      {
+        "hour": 18,
+        "label": "18:00",
+        "receiptCount": 120,
+        "revenue": 5043000.0,
+        "isQuietHour": false
+      },
+      {
+        "hour": 19,
+        "label": "19:00",
+        "receiptCount": 177,
+        "revenue": 8055000.0,
+        "isQuietHour": false
+      },
+      {
+        "hour": 20,
+        "label": "20:00",
+        "receiptCount": 120,
+        "revenue": 5317000.0,
+        "isQuietHour": false
+      },
+      {
+        "hour": 21,
+        "label": "21:00",
+        "receiptCount": 87,
+        "revenue": 3688000.0,
+        "isQuietHour": false
+      },
+      {
+        "hour": 22,
+        "label": "22:00",
+        "receiptCount": 60,
+        "revenue": 2787000.0,
+        "isQuietHour": true
+      }
+    ],
+    "heatmap": [
+      {
+        "dayIndex": 0,
+        "dayLabel": "Sen",
+        "hour": 7,
+        "receiptCount": 5,
+        "revenue": 314000.0
+      },
+      {
+        "dayIndex": 0,
+        "dayLabel": "Sen",
+        "hour": 8,
+        "receiptCount": 11,
+        "revenue": 384000.0
+      },
+      {
+        "dayIndex": 0,
+        "dayLabel": "Sen",
+        "hour": 9,
+        "receiptCount": 22,
+        "revenue": 985000.0
+      },
+      {
+        "dayIndex": 0,
+        "dayLabel": "Sen",
+        "hour": 10,
+        "receiptCount": 17,
+        "revenue": 660000.0
+      },
+      {
+        "dayIndex": 0,
+        "dayLabel": "Sen",
+        "hour": 11,
+        "receiptCount": 18,
+        "revenue": 850000.0
+      },
+      {
+        "dayIndex": 0,
+        "dayLabel": "Sen",
+        "hour": 12,
+        "receiptCount": 15,
+        "revenue": 753000.0
+      },
+      {
+        "dayIndex": 0,
+        "dayLabel": "Sen",
+        "hour": 13,
+        "receiptCount": 9,
+        "revenue": 323000.0
+      },
+      {
+        "dayIndex": 0,
+        "dayLabel": "Sen",
+        "hour": 14,
+        "receiptCount": 5,
+        "revenue": 246000.0
+      },
+      {
+        "dayIndex": 0,
+        "dayLabel": "Sen",
+        "hour": 15,
+        "receiptCount": 6,
+        "revenue": 253000.0
+      },
+      {
+        "dayIndex": 0,
+        "dayLabel": "Sen",
+        "hour": 16,
+        "receiptCount": 6,
+        "revenue": 254000.0
+      },
+      {
+        "dayIndex": 0,
+        "dayLabel": "Sen",
+        "hour": 17,
+        "receiptCount": 5,
+        "revenue": 296000.0
+      },
+      {
+        "dayIndex": 0,
+        "dayLabel": "Sen",
+        "hour": 18,
+        "receiptCount": 12,
+        "revenue": 480000.0
+      },
+      {
+        "dayIndex": 0,
+        "dayLabel": "Sen",
+        "hour": 19,
+        "receiptCount": 21,
+        "revenue": 1033000.0
+      },
+      {
+        "dayIndex": 0,
+        "dayLabel": "Sen",
+        "hour": 20,
+        "receiptCount": 17,
+        "revenue": 696000.0
+      },
+      {
+        "dayIndex": 0,
+        "dayLabel": "Sen",
+        "hour": 21,
+        "receiptCount": 10,
+        "revenue": 389000.0
+      },
+      {
+        "dayIndex": 0,
+        "dayLabel": "Sen",
+        "hour": 22,
+        "receiptCount": 7,
+        "revenue": 364000.0
+      },
+      {
+        "dayIndex": 1,
+        "dayLabel": "Sel",
+        "hour": 7,
+        "receiptCount": 5,
+        "revenue": 222000.0
+      },
+      {
+        "dayIndex": 1,
+        "dayLabel": "Sel",
+        "hour": 8,
+        "receiptCount": 11,
+        "revenue": 472000.0
+      },
+      {
+        "dayIndex": 1,
+        "dayLabel": "Sel",
+        "hour": 9,
+        "receiptCount": 18,
+        "revenue": 757000.0
+      },
+      {
+        "dayIndex": 1,
+        "dayLabel": "Sel",
+        "hour": 10,
+        "receiptCount": 19,
+        "revenue": 1109000.0
+      },
+      {
+        "dayIndex": 1,
+        "dayLabel": "Sel",
+        "hour": 11,
+        "receiptCount": 11,
+        "revenue": 499000.0
+      },
+      {
+        "dayIndex": 1,
+        "dayLabel": "Sel",
+        "hour": 12,
+        "receiptCount": 16,
+        "revenue": 652000.0
+      },
+      {
+        "dayIndex": 1,
+        "dayLabel": "Sel",
+        "hour": 13,
+        "receiptCount": 13,
+        "revenue": 691000.0
+      },
+      {
+        "dayIndex": 1,
+        "dayLabel": "Sel",
+        "hour": 14,
+        "receiptCount": 2,
+        "revenue": 124000.0
+      },
+      {
+        "dayIndex": 1,
+        "dayLabel": "Sel",
+        "hour": 15,
+        "receiptCount": 5,
+        "revenue": 200000.0
+      },
+      {
+        "dayIndex": 1,
+        "dayLabel": "Sel",
+        "hour": 16,
+        "receiptCount": 13,
+        "revenue": 541000.0
+      },
+      {
+        "dayIndex": 1,
+        "dayLabel": "Sel",
+        "hour": 17,
+        "receiptCount": 5,
+        "revenue": 272000.0
+      },
+      {
+        "dayIndex": 1,
+        "dayLabel": "Sel",
+        "hour": 18,
+        "receiptCount": 10,
+        "revenue": 488000.0
+      },
+      {
+        "dayIndex": 1,
+        "dayLabel": "Sel",
+        "hour": 19,
+        "receiptCount": 24,
+        "revenue": 1021000.0
+      },
+      {
+        "dayIndex": 1,
+        "dayLabel": "Sel",
+        "hour": 20,
+        "receiptCount": 13,
+        "revenue": 542000.0
+      },
+      {
+        "dayIndex": 1,
+        "dayLabel": "Sel",
+        "hour": 21,
+        "receiptCount": 7,
+        "revenue": 277000.0
+      },
+      {
+        "dayIndex": 1,
+        "dayLabel": "Sel",
+        "hour": 22,
+        "receiptCount": 6,
+        "revenue": 242000.0
+      },
+      {
+        "dayIndex": 2,
+        "dayLabel": "Rab",
+        "hour": 7,
+        "receiptCount": 4,
+        "revenue": 231000.0
+      },
+      {
+        "dayIndex": 2,
+        "dayLabel": "Rab",
+        "hour": 8,
+        "receiptCount": 5,
+        "revenue": 144000.0
+      },
+      {
+        "dayIndex": 2,
+        "dayLabel": "Rab",
+        "hour": 9,
+        "receiptCount": 17,
+        "revenue": 818000.0
+      },
+      {
+        "dayIndex": 2,
+        "dayLabel": "Rab",
+        "hour": 10,
+        "receiptCount": 12,
+        "revenue": 438000.0
+      },
+      {
+        "dayIndex": 2,
+        "dayLabel": "Rab",
+        "hour": 11,
+        "receiptCount": 13,
+        "revenue": 723000.0
+      },
+      {
+        "dayIndex": 2,
+        "dayLabel": "Rab",
+        "hour": 12,
+        "receiptCount": 22,
+        "revenue": 923000.0
+      },
+      {
+        "dayIndex": 2,
+        "dayLabel": "Rab",
+        "hour": 13,
+        "receiptCount": 18,
+        "revenue": 782000.0
+      },
+      {
+        "dayIndex": 2,
+        "dayLabel": "Rab",
+        "hour": 14,
+        "receiptCount": 5,
+        "revenue": 231000.0
+      },
+      {
+        "dayIndex": 2,
+        "dayLabel": "Rab",
+        "hour": 15,
+        "receiptCount": 6,
+        "revenue": 279000.0
+      },
+      {
+        "dayIndex": 2,
+        "dayLabel": "Rab",
+        "hour": 16,
+        "receiptCount": 4,
+        "revenue": 210000.0
+      },
+      {
+        "dayIndex": 2,
+        "dayLabel": "Rab",
+        "hour": 17,
+        "receiptCount": 1,
+        "revenue": 24000.0
+      },
+      {
+        "dayIndex": 2,
+        "dayLabel": "Rab",
+        "hour": 18,
+        "receiptCount": 20,
+        "revenue": 871000.0
+      },
+      {
+        "dayIndex": 2,
+        "dayLabel": "Rab",
+        "hour": 19,
+        "receiptCount": 28,
+        "revenue": 1429000.0
+      },
+      {
+        "dayIndex": 2,
+        "dayLabel": "Rab",
+        "hour": 20,
+        "receiptCount": 12,
+        "revenue": 580000.0
+      },
+      {
+        "dayIndex": 2,
+        "dayLabel": "Rab",
+        "hour": 21,
+        "receiptCount": 7,
+        "revenue": 347000.0
+      },
+      {
+        "dayIndex": 2,
+        "dayLabel": "Rab",
+        "hour": 22,
+        "receiptCount": 7,
+        "revenue": 260000.0
+      },
+      {
+        "dayIndex": 3,
+        "dayLabel": "Kam",
+        "hour": 7,
+        "receiptCount": 4,
+        "revenue": 200000.0
+      },
+      {
+        "dayIndex": 3,
+        "dayLabel": "Kam",
+        "hour": 8,
+        "receiptCount": 14,
+        "revenue": 640000.0
+      },
+      {
+        "dayIndex": 3,
+        "dayLabel": "Kam",
+        "hour": 9,
+        "receiptCount": 26,
+        "revenue": 1243000.0
+      },
+      {
+        "dayIndex": 3,
+        "dayLabel": "Kam",
+        "hour": 10,
+        "receiptCount": 19,
+        "revenue": 795000.0
+      },
+      {
+        "dayIndex": 3,
+        "dayLabel": "Kam",
+        "hour": 11,
+        "receiptCount": 17,
+        "revenue": 696000.0
+      },
+      {
+        "dayIndex": 3,
+        "dayLabel": "Kam",
+        "hour": 12,
+        "receiptCount": 32,
+        "revenue": 1369000.0
+      },
+      {
+        "dayIndex": 3,
+        "dayLabel": "Kam",
+        "hour": 13,
+        "receiptCount": 21,
+        "revenue": 870000.0
+      },
+      {
+        "dayIndex": 3,
+        "dayLabel": "Kam",
+        "hour": 14,
+        "receiptCount": 2,
+        "revenue": 102000.0
+      },
+      {
+        "dayIndex": 3,
+        "dayLabel": "Kam",
+        "hour": 15,
+        "receiptCount": 5,
+        "revenue": 297000.0
+      },
+      {
+        "dayIndex": 3,
+        "dayLabel": "Kam",
+        "hour": 16,
+        "receiptCount": 4,
+        "revenue": 149000.0
+      },
+      {
+        "dayIndex": 3,
+        "dayLabel": "Kam",
+        "hour": 17,
+        "receiptCount": 7,
+        "revenue": 256000.0
+      },
+      {
+        "dayIndex": 3,
+        "dayLabel": "Kam",
+        "hour": 18,
+        "receiptCount": 12,
+        "revenue": 530000.0
+      },
+      {
+        "dayIndex": 3,
+        "dayLabel": "Kam",
+        "hour": 19,
+        "receiptCount": 23,
+        "revenue": 1035000.0
+      },
+      {
+        "dayIndex": 3,
+        "dayLabel": "Kam",
+        "hour": 20,
+        "receiptCount": 16,
+        "revenue": 620000.0
+      },
+      {
+        "dayIndex": 3,
+        "dayLabel": "Kam",
+        "hour": 21,
+        "receiptCount": 16,
+        "revenue": 827000.0
+      },
+      {
+        "dayIndex": 3,
+        "dayLabel": "Kam",
+        "hour": 22,
+        "receiptCount": 6,
+        "revenue": 326000.0
+      },
+      {
+        "dayIndex": 4,
+        "dayLabel": "Jum",
+        "hour": 7,
+        "receiptCount": 6,
+        "revenue": 171000.0
+      },
+      {
+        "dayIndex": 4,
+        "dayLabel": "Jum",
+        "hour": 8,
+        "receiptCount": 23,
+        "revenue": 1103000.0
+      },
+      {
+        "dayIndex": 4,
+        "dayLabel": "Jum",
+        "hour": 9,
+        "receiptCount": 24,
+        "revenue": 1268000.0
+      },
+      {
+        "dayIndex": 4,
+        "dayLabel": "Jum",
+        "hour": 10,
+        "receiptCount": 24,
+        "revenue": 1042000.0
+      },
+      {
+        "dayIndex": 4,
+        "dayLabel": "Jum",
+        "hour": 11,
+        "receiptCount": 15,
+        "revenue": 690000.0
+      },
+      {
+        "dayIndex": 4,
+        "dayLabel": "Jum",
+        "hour": 12,
+        "receiptCount": 26,
+        "revenue": 1296000.0
+      },
+      {
+        "dayIndex": 4,
+        "dayLabel": "Jum",
+        "hour": 13,
+        "receiptCount": 26,
+        "revenue": 1036000.0
+      },
+      {
+        "dayIndex": 4,
+        "dayLabel": "Jum",
+        "hour": 14,
+        "receiptCount": 12,
+        "revenue": 428000.0
+      },
+      {
+        "dayIndex": 4,
+        "dayLabel": "Jum",
+        "hour": 15,
+        "receiptCount": 3,
+        "revenue": 191000.0
+      },
+      {
+        "dayIndex": 4,
+        "dayLabel": "Jum",
+        "hour": 16,
+        "receiptCount": 9,
+        "revenue": 358000.0
+      },
+      {
+        "dayIndex": 4,
+        "dayLabel": "Jum",
+        "hour": 17,
+        "receiptCount": 11,
+        "revenue": 477000.0
+      },
+      {
+        "dayIndex": 4,
+        "dayLabel": "Jum",
+        "hour": 18,
+        "receiptCount": 21,
+        "revenue": 871000.0
+      },
+      {
+        "dayIndex": 4,
+        "dayLabel": "Jum",
+        "hour": 19,
+        "receiptCount": 32,
+        "revenue": 1358000.0
+      },
+      {
+        "dayIndex": 4,
+        "dayLabel": "Jum",
+        "hour": 20,
+        "receiptCount": 18,
+        "revenue": 725000.0
+      },
+      {
+        "dayIndex": 4,
+        "dayLabel": "Jum",
+        "hour": 21,
+        "receiptCount": 10,
+        "revenue": 365000.0
+      },
+      {
+        "dayIndex": 4,
+        "dayLabel": "Jum",
+        "hour": 22,
+        "receiptCount": 12,
+        "revenue": 583000.0
+      },
+      {
+        "dayIndex": 5,
+        "dayLabel": "Sab",
+        "hour": 7,
+        "receiptCount": 5,
+        "revenue": 212000.0
+      },
+      {
+        "dayIndex": 5,
+        "dayLabel": "Sab",
+        "hour": 8,
+        "receiptCount": 10,
+        "revenue": 379000.0
+      },
+      {
+        "dayIndex": 5,
+        "dayLabel": "Sab",
+        "hour": 9,
+        "receiptCount": 27,
+        "revenue": 998000.0
+      },
+      {
+        "dayIndex": 5,
+        "dayLabel": "Sab",
+        "hour": 10,
+        "receiptCount": 29,
+        "revenue": 1211000.0
+      },
+      {
+        "dayIndex": 5,
+        "dayLabel": "Sab",
+        "hour": 11,
+        "receiptCount": 20,
+        "revenue": 727000.0
+      },
+      {
+        "dayIndex": 5,
+        "dayLabel": "Sab",
+        "hour": 12,
+        "receiptCount": 32,
+        "revenue": 1267000.0
+      },
+      {
+        "dayIndex": 5,
+        "dayLabel": "Sab",
+        "hour": 13,
+        "receiptCount": 22,
+        "revenue": 850000.0
+      },
+      {
+        "dayIndex": 5,
+        "dayLabel": "Sab",
+        "hour": 14,
+        "receiptCount": 12,
+        "revenue": 411000.0
+      },
+      {
+        "dayIndex": 5,
+        "dayLabel": "Sab",
+        "hour": 15,
+        "receiptCount": 7,
+        "revenue": 263000.0
+      },
+      {
+        "dayIndex": 5,
+        "dayLabel": "Sab",
+        "hour": 16,
+        "receiptCount": 9,
+        "revenue": 328000.0
+      },
+      {
+        "dayIndex": 5,
+        "dayLabel": "Sab",
+        "hour": 17,
+        "receiptCount": 6,
+        "revenue": 215000.0
+      },
+      {
+        "dayIndex": 5,
+        "dayLabel": "Sab",
+        "hour": 18,
+        "receiptCount": 20,
+        "revenue": 884000.0
+      },
+      {
+        "dayIndex": 5,
+        "dayLabel": "Sab",
+        "hour": 19,
+        "receiptCount": 28,
+        "revenue": 1151000.0
+      },
+      {
+        "dayIndex": 5,
+        "dayLabel": "Sab",
+        "hour": 20,
+        "receiptCount": 27,
+        "revenue": 1212000.0
+      },
+      {
+        "dayIndex": 5,
+        "dayLabel": "Sab",
+        "hour": 21,
+        "receiptCount": 23,
+        "revenue": 934000.0
+      },
+      {
+        "dayIndex": 5,
+        "dayLabel": "Sab",
+        "hour": 22,
+        "receiptCount": 7,
+        "revenue": 386000.0
+      },
+      {
+        "dayIndex": 6,
+        "dayLabel": "Min",
+        "hour": 7,
+        "receiptCount": 8,
+        "revenue": 332000.0
+      },
+      {
+        "dayIndex": 6,
+        "dayLabel": "Min",
+        "hour": 8,
+        "receiptCount": 8,
+        "revenue": 360000.0
+      },
+      {
+        "dayIndex": 6,
+        "dayLabel": "Min",
+        "hour": 9,
+        "receiptCount": 19,
+        "revenue": 792000.0
+      },
+      {
+        "dayIndex": 6,
+        "dayLabel": "Min",
+        "hour": 10,
+        "receiptCount": 20,
+        "revenue": 799000.0
+      },
+      {
+        "dayIndex": 6,
+        "dayLabel": "Min",
+        "hour": 11,
+        "receiptCount": 15,
+        "revenue": 632000.0
+      },
+      {
+        "dayIndex": 6,
+        "dayLabel": "Min",
+        "hour": 12,
+        "receiptCount": 23,
+        "revenue": 964000.0
+      },
+      {
+        "dayIndex": 6,
+        "dayLabel": "Min",
+        "hour": 13,
+        "receiptCount": 18,
+        "revenue": 892000.0
+      },
+      {
+        "dayIndex": 6,
+        "dayLabel": "Min",
+        "hour": 14,
+        "receiptCount": 11,
+        "revenue": 367000.0
+      },
+      {
+        "dayIndex": 6,
+        "dayLabel": "Min",
+        "hour": 15,
+        "receiptCount": 5,
+        "revenue": 209000.0
+      },
+      {
+        "dayIndex": 6,
+        "dayLabel": "Min",
+        "hour": 16,
+        "receiptCount": 3,
+        "revenue": 176000.0
+      },
+      {
+        "dayIndex": 6,
+        "dayLabel": "Min",
+        "hour": 17,
+        "receiptCount": 10,
+        "revenue": 518000.0
+      },
+      {
+        "dayIndex": 6,
+        "dayLabel": "Min",
+        "hour": 18,
+        "receiptCount": 25,
+        "revenue": 919000.0
+      },
+      {
+        "dayIndex": 6,
+        "dayLabel": "Min",
+        "hour": 19,
+        "receiptCount": 21,
+        "revenue": 1028000.0
+      },
+      {
+        "dayIndex": 6,
+        "dayLabel": "Min",
+        "hour": 20,
+        "receiptCount": 17,
+        "revenue": 942000.0
+      },
+      {
+        "dayIndex": 6,
+        "dayLabel": "Min",
+        "hour": 21,
+        "receiptCount": 14,
+        "revenue": 549000.0
+      },
+      {
+        "dayIndex": 6,
+        "dayLabel": "Min",
+        "hour": 22,
+        "receiptCount": 15,
+        "revenue": 626000.0
+      }
+    ]
+  },
+  "menuMatrix": {
+    "medianQty": 221,
+    "medianPrice": 24000.0,
+    "items": [
+      {
+        "menuName": "Es Kopi Susu",
+        "category": "Kopi",
+        "totalQty": 509,
+        "totalRevenue": 12725000.0,
+        "avgUnitPrice": 25000.0,
+        "quadrant": "Bintang"
+      },
+      {
+        "menuName": "Croissant",
+        "category": "Makanan",
+        "totalQty": 432,
+        "totalRevenue": 10800000.0,
+        "avgUnitPrice": 25000.0,
+        "quadrant": "Bintang"
+      },
+      {
+        "menuName": "Kentang Goreng",
+        "category": "Makanan",
+        "totalQty": 287,
+        "totalRevenue": 5740000.0,
+        "avgUnitPrice": 20000.0,
+        "quadrant": "Stabil"
+      },
+      {
+        "menuName": "Americano",
+        "category": "Kopi",
+        "totalQty": 268,
+        "totalRevenue": 5896000.0,
+        "avgUnitPrice": 22000.0,
+        "quadrant": "Stabil"
+      },
+      {
+        "menuName": "Matcha Latte",
+        "category": "Non-Kopi",
+        "totalQty": 249,
+        "totalRevenue": 6972000.0,
+        "avgUnitPrice": 28000.0,
+        "quadrant": "Bintang"
+      },
+      {
+        "menuName": "Kopi Tubruk",
+        "category": "Kopi",
+        "totalQty": 238,
+        "totalRevenue": 4284000.0,
+        "avgUnitPrice": 18000.0,
+        "quadrant": "Stabil"
+      },
+      {
+        "menuName": "Pisang Goreng",
+        "category": "Makanan",
+        "totalQty": 221,
+        "totalRevenue": 3978000.0,
+        "avgUnitPrice": 18000.0,
+        "quadrant": "Stabil"
+      },
+      {
+        "menuName": "Lychee Tea",
+        "category": "Non-Kopi",
+        "totalQty": 187,
+        "totalRevenue": 4114000.0,
+        "avgUnitPrice": 22000.0,
+        "quadrant": "Lambat"
+      },
+      {
+        "menuName": "Toast Kaya",
+        "category": "Makanan",
+        "totalQty": 161,
+        "totalRevenue": 3864000.0,
+        "avgUnitPrice": 24000.0,
+        "quadrant": "Potensial"
+      },
+      {
+        "menuName": "Caramel Macchiato",
+        "category": "Kopi",
+        "totalQty": 159,
+        "totalRevenue": 4770000.0,
+        "avgUnitPrice": 30000.0,
+        "quadrant": "Potensial"
+      },
+      {
+        "menuName": "Cokelat Klasik",
+        "category": "Non-Kopi",
+        "totalQty": 147,
+        "totalRevenue": 3822000.0,
+        "avgUnitPrice": 26000.0,
+        "quadrant": "Potensial"
+      },
+      {
+        "menuName": "Affogato",
+        "category": "Kopi",
+        "totalQty": 24,
+        "totalRevenue": 768000.0,
+        "avgUnitPrice": 32000.0,
+        "quadrant": "Potensial"
+      },
+      {
+        "menuName": "Churro Bites",
+        "category": "Makanan",
+        "totalQty": 18,
+        "totalRevenue": 396000.0,
+        "avgUnitPrice": 22000.0,
+        "quadrant": "Lambat"
+      }
+    ]
+  },
+  "bundling": {
+    "aprioriMinSupportUsed": 0.02,
+    "strengthen": [
+      {
+        "antecedent": "Toast Kaya",
+        "consequent": "Matcha Latte",
+        "pairCount": 65,
+        "support": 0.041747,
+        "confidence": 0.496183,
+        "lift": 3.678844,
+        "normalPrice": 52000,
+        "defaultDiscountPct": 15,
+        "promoPrice": 44200
+      },
+      {
+        "antecedent": "Pisang Goreng",
+        "consequent": "Kopi Tubruk",
+        "pairCount": 79,
+        "support": 0.050739,
+        "confidence": 0.436464,
+        "lift": 3.380968,
+        "normalPrice": 36000,
+        "defaultDiscountPct": 15,
+        "promoPrice": 30600
+      },
+      {
+        "antecedent": "Croissant",
+        "consequent": "Es Kopi Susu",
+        "pairCount": 208,
+        "support": 0.13359,
+        "confidence": 0.589235,
+        "lift": 2.143549,
+        "normalPrice": 50000,
+        "defaultDiscountPct": 15,
+        "promoPrice": 42500
+      },
+      {
+        "antecedent": "Lychee Tea",
+        "consequent": "Kentang Goreng",
+        "pairCount": 50,
+        "support": 0.032113,
+        "confidence": 0.326797,
+        "lift": 2.093924,
+        "normalPrice": 42000,
+        "defaultDiscountPct": 15,
+        "promoPrice": 35700
+      },
+      {
+        "antecedent": "Americano",
+        "consequent": "Croissant",
+        "pairCount": 57,
+        "support": 0.036609,
+        "confidence": 0.25,
+        "lift": 1.102691,
+        "normalPrice": 47000,
+        "defaultDiscountPct": 15,
+        "promoPrice": 39950
+      },
+      {
+        "antecedent": "Kentang Goreng",
+        "consequent": "Es Kopi Susu",
+        "pairCount": 70,
+        "support": 0.044958,
+        "confidence": 0.288066,
+        "lift": 1.04794,
+        "normalPrice": 45000,
+        "defaultDiscountPct": 15,
+        "promoPrice": 38250
+      }
+    ],
+    "rescue": [
+      {
+        "anchorItem": "Es Kopi Susu",
+        "slowItem": "Churro Bites",
+        "slowQuadrant": "Lambat",
+        "slowQty": 18,
+        "normalPrice": 47000,
+        "defaultDiscountPct": 15,
+        "promoPrice": 39950
+      },
+      {
+        "anchorItem": "Croissant",
+        "slowItem": "Lychee Tea",
+        "slowQuadrant": "Lambat",
+        "slowQty": 187,
+        "normalPrice": 47000,
+        "defaultDiscountPct": 15,
+        "promoPrice": 39950
+      },
+      {
+        "anchorItem": "Kentang Goreng",
+        "slowItem": "Affogato",
+        "slowQuadrant": "Potensial",
+        "slowQty": 24,
+        "normalPrice": 52000,
+        "defaultDiscountPct": 15,
+        "promoPrice": 44200
+      },
+      {
+        "anchorItem": "Americano",
+        "slowItem": "Cokelat Klasik",
+        "slowQuadrant": "Potensial",
+        "slowQty": 147,
+        "normalPrice": 48000,
+        "defaultDiscountPct": 15,
+        "promoPrice": 40800
+      },
+      {
+        "anchorItem": "Matcha Latte",
+        "slowItem": "Caramel Macchiato",
+        "slowQuadrant": "Potensial",
+        "slowQty": 159,
+        "normalPrice": 58000,
+        "defaultDiscountPct": 15,
+        "promoPrice": 49300
+      }
+    ]
+  }
+}
