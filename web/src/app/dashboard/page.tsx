@@ -346,17 +346,18 @@ export default function DashboardPage() {
 
             {/* Mobile: Kartu Bundling tampil dulu; Tablet/Desktop: Grafik kiri, Bundling kanan */}
             <div className="grid grid-cols-1 gap-3 md:grid-cols-12 md:gap-4 lg:gap-5">
-              <div className="order-2 md:order-1 md:col-span-7 lg:col-span-8">
+              <div className="md:col-span-7 lg:col-span-8">
                 <HourlyChart
                   timePattern={current.timePattern}
                   animateIntro={animateIntro}
                 />
               </div>
-              <div className="order-1 md:order-2 md:col-span-5 lg:col-span-4">
+              <div className="md:col-span-5 lg:col-span-4">
                 <BundlingFeaturedCard
                   bundling={current.bundling}
                   quietWindow={current.timePattern.quietWindow}
                   animateIntro={animateIntro}
+                  onOpenBundlingTab={() => setActiveTab("bundling")}
                 />
               </div>
             </div>

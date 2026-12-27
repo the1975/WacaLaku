@@ -99,3 +99,21 @@ export function inferPeriodLabel(fileName: string): string {
   }).format(new Date());
   return fallback.charAt(0).toUpperCase() + fallback.slice(1);
 }
+
+export function formatShortRupiah(amount: number, includePrefix = true): string {
+  const abs = Math.abs(amount);
+  const sign = amount < 0 ? "-" : "";
+  const prefix = includePrefix ? "Rp " : "";
+
+  if (abs >= 1_000_000_000) {
+    return `${sign}${prefix}${(abs / 1_000_000_000).toFixed(1).replace(".", ",")} M`;
+  }
+  if (abs >= 1_000_000) {
+    return `${sign}${prefix}${(abs / 1_000_000).toFixed(1).replace(".", ",")} Jt`;
+  }
+  if (abs >= 10_000) {
+    return `${sign}${prefix}${(abs / 1_000).toFixed(1).replace(".", ",")} Rb`;
+  }
+  const rounded = Math.round(abs);
+  return `${sign}${prefix}${String(rounded).replace(/\B(?=(\d{3})+(?!\d))/g, ".")}`;
+}

@@ -10,7 +10,7 @@ import type {
   TimePatternSummary,
 } from "@/core";
 import { formatRupiah } from "@/core";
-import { formatNumberId } from "@/lib/format";
+import { formatNumberId, formatShortRupiah } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const QUADRANT_FILTERS: Array<"Semua" | MenuQuadrant> = [
@@ -22,18 +22,18 @@ const QUADRANT_FILTERS: Array<"Semua" | MenuQuadrant> = [
 ];
 
 const QUADRANT_BADGE_STYLES: Record<MenuQuadrant, string> = {
-  Bintang: "bg-brand-soft text-brand border border-brand/25",
+  Bintang: "bg-brand-soft text-brand border border-brand/20",
   Stabil: "bg-slate-100 text-graphite border border-slate-200",
   Potensial: "bg-indigo-50/70 text-indigo-700 border border-indigo-200/70",
   Lambat: "bg-rose-50 text-delta-neg border border-rose-200/80",
 };
 
 const HEATMAP_LEVELS = [
-  "bg-slate-100/80 text-slate-400",
-  "bg-[#EEF2FF] text-indigo-700",
-  "bg-[#C7D2FE] text-indigo-900",
-  "bg-[#818CF8] text-white",
-  "bg-[#4F46E5] text-white",
+  "bg-slate-100/90",
+  "bg-[#EEF2FF]",
+  "bg-[#C7D2FE]",
+  "bg-[#818CF8]",
+  "bg-[#4F46E5]",
 ] as const;
 
 function getHeatLevel(count: number, maxCount: number): number {
@@ -72,15 +72,19 @@ export function TimePatternTab({
     return () => document.removeEventListener("mousedown", onOutside);
   }, [matrixInfoOpen]);
 
-  const { hours, days, cellMap, maxCount } = useMemo(() => {
+  const { hours, days, cellMap, maxCount, peakCell } = useMemo(() => {
     const hourSet = new Set<number>();
     const map = new Map<string, HeatmapCell>();
     let max = 0;
+    let best: HeatmapCell | null = null;
 
     for (const cell of timePattern.heatmap) {
       hourSet.add(cell.hour);
       map.set(`${cell.dayIndex}:${cell.hour}`, cell);
-      if (cell.receiptCount > max) max = cell.receiptCount;
+      if (cell.receiptCount > max) {
+        max = cell.receiptCount;
+        best = cell;
+      }
     }
 
     return {
@@ -88,8 +92,19 @@ export function TimePatternTab({
       days: ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"],
       cellMap: map,
       maxCount: max,
+      peakCell: best,
     };
   }, [timePattern.heatmap]);
+
+  const activeCell = selectedCell ?? peakCell;
+
+  const peakHourReceipts = useMemo(() => {
+    if (timePattern.peakHour === null) return 0;
+    return (
+      timePattern.hourlyDistribution.find((h) => h.hour === timePattern.peakHour)
+        ?.receiptCount ?? 0
+    );
+  }, [timePattern.hourlyDistribution, timePattern.peakHour]);
 
   const quadrantCounts = useMemo(() => {
     const counts: Record<"Semua" | MenuQuadrant, number> = {
@@ -110,24 +125,57 @@ export function TimePatternTab({
     return menuMatrix.items.filter((item) => item.quadrant === activeFilter);
   }, [menuMatrix.items, activeFilter]);
 
+  const peakHourLabel =
+    timePattern.peakHour !== null
+      ? `${String(timePattern.peakHour).padStart(2, "0")}:00`
+      : "—";
+  const quietLabel = timePattern.quietWindow?.label ?? "—";
+
   return (
-    <div className="space-y-5">
-      {/* Heatmap Hari x Jam */}
+    <div className="space-y-3.5 md:space-y-5">
+      {/* Kartu Hero Gelap: Jam Puncak & Jam Sepi */}
+      <section className="bento-card-dark grid grid-cols-2 divide-x divide-white/10 p-4 lg:p-5">
+        <div className="pr-3">
+          <p className="text-[11px] font-medium text-slate-400 sm:text-xs">
+            Jam Puncak
+          </p>
+          <p className="mt-1 text-2xl font-bold tracking-tight text-white tabular-nums sm:text-3xl">
+            {peakHourLabel}
+          </p>
+          <span className="mt-2 inline-flex rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-slate-200 tabular-nums">
+            {formatNumberId(peakHourReceipts)} struk
+          </span>
+        </div>
+
+        <div className="pl-4">
+          <p className="text-[11px] font-medium text-slate-400 sm:text-xs">
+            Jam Sepi
+          </p>
+          <p className="mt-1 text-xl font-bold tracking-tight text-brand-light tabular-nums sm:text-3xl">
+            {quietLabel}
+          </p>
+          <span className="mt-2 inline-flex rounded-full bg-brand/25 px-2.5 py-0.5 text-[11px] font-semibold text-brand-light">
+            Target Promo
+          </span>
+        </div>
+      </section>
+
+      {/* Heatmap Hari & Jam */}
       <section className="bento-card p-4 lg:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-semibold text-[#181C24] sm:text-base">
             Heatmap Hari &amp; Jam
           </h2>
 
-          <div className="flex items-center gap-2 text-[11px] text-slate-500">
+          <div className="flex items-center gap-1.5 text-[11px] text-slate-500">
             <span>Sepi</span>
             <div className="flex items-center gap-1">
               {HEATMAP_LEVELS.map((cls, idx) => (
                 <span
                   key={idx}
                   className={cn(
-                    "h-3 w-3 rounded-[4px] border border-slate-200/70",
-                    cls.split(" ")[0]
+                    "h-2.5 w-2.5 rounded-[3px] border border-slate-200/70",
+                    cls
                   )}
                 />
               ))}
@@ -136,27 +184,29 @@ export function TimePatternTab({
           </div>
         </div>
 
-        <div className="mt-4 overflow-x-auto pb-1">
-          <div className="min-w-[560px]">
+        <div className="mt-3.5 overflow-x-auto pb-1">
+          <div className="min-w-[320px]">
             <div
-              className="grid gap-1.5"
+              className="grid gap-1 sm:gap-1.5"
               style={{
-                gridTemplateColumns: `44px repeat(${hours.length}, minmax(26px, 1fr))`,
+                gridTemplateColumns: `32px repeat(${hours.length}, minmax(14px, 1fr))`,
               }}
             >
               <div />
-              {hours.map((h) => (
+              {hours.map((h, idx) => (
                 <div
                   key={h}
                   className="text-center text-[10px] font-medium text-slate-400 tabular-nums"
                 >
-                  {String(h).padStart(2, "0")}
+                  {idx % 2 === 0 || hours.length <= 10
+                    ? String(h).padStart(2, "0")
+                    : ""}
                 </div>
               ))}
 
               {days.map((dayLabel, dayIdx) => (
                 <div key={dayLabel} className="contents">
-                  <div className="flex items-center text-xs font-medium text-slate-600">
+                  <div className="flex items-center text-[11px] font-medium text-slate-500">
                     {dayLabel}
                   </div>
                   {hours.map((h) => {
@@ -164,8 +214,7 @@ export function TimePatternTab({
                     const count = cell?.receiptCount ?? 0;
                     const level = getHeatLevel(count, maxCount);
                     const isSelected =
-                      selectedCell?.dayIndex === dayIdx &&
-                      selectedCell?.hour === h;
+                      activeCell?.dayIndex === dayIdx && activeCell?.hour === h;
 
                     return (
                       <button
@@ -174,16 +223,17 @@ export function TimePatternTab({
                         onMouseEnter={() => cell && setSelectedCell(cell)}
                         onFocus={() => cell && setSelectedCell(cell)}
                         onClick={() => cell && setSelectedCell(cell)}
-                        aria-label={`${dayLabel} jam ${String(h).padStart(2, "0")}:00, ${count} struk`}
+                        aria-label={`${dayLabel} jam ${String(h).padStart(
+                          2,
+                          "0"
+                        )}:00, ${count} struk`}
                         className={cn(
-                          "flex h-7 items-center justify-center rounded-md text-[10px] font-semibold tabular-nums transition duration-150",
+                          "aspect-square w-full rounded-[4px] transition duration-150 sm:h-6 sm:aspect-auto sm:rounded-md",
                           HEATMAP_LEVELS[level],
                           isSelected &&
                             "ring-2 ring-graphite ring-offset-1"
                         )}
-                      >
-                        {count > 0 ? count : ""}
-                      </button>
+                      />
                     );
                   })}
                 </div>
@@ -192,31 +242,25 @@ export function TimePatternTab({
           </div>
         </div>
 
-        <div className="mt-3 flex min-h-[28px] items-center justify-between rounded-xl bg-slate-50/90 px-3 py-1.5 text-xs text-slate-600 tabular-nums">
-          {selectedCell ? (
-            <>
-              <span className="font-semibold text-[#181C24]">
-                {selectedCell.dayLabel}, {String(selectedCell.hour).padStart(2, "0")}:00
-              </span>
-              <span>
-                {formatNumberId(selectedCell.receiptCount)} struk ·{" "}
-                <strong className="text-[#181C24]">
-                  {formatRupiah(selectedCell.revenue)}
-                </strong>
-              </span>
-            </>
-          ) : (
-            <span className="text-slate-400">
-              Arahkan atau ketuk kotak jam untuk melihat detail struk dan omzet.
+        {activeCell && (
+          <div className="mt-3 flex items-center justify-between rounded-xl bg-slate-100/80 px-3 py-2 text-xs text-slate-600 tabular-nums">
+            <span className="font-semibold text-[#181C24]">
+              {activeCell.dayLabel}, {String(activeCell.hour).padStart(2, "0")}:00
             </span>
-          )}
-        </div>
+            <span>
+              {formatNumberId(activeCell.receiptCount)} struk ·{" "}
+              <strong className="text-[#181C24]">
+                {formatShortRupiah(activeCell.revenue)}
+              </strong>
+            </span>
+          </div>
+        )}
       </section>
 
       {/* Menu Matrix */}
       <section className="bento-card p-4 lg:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex items-center gap-1.5">
             <h2 className="text-sm font-semibold text-[#181C24] sm:text-base">
               Menu Matrix
             </h2>
@@ -229,7 +273,7 @@ export function TimePatternTab({
                 aria-label="Penjelasan kuadran Menu Matrix"
                 className="rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-graphite"
               >
-                <HelpCircle className="h-4 w-4" />
+                <HelpCircle className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </button>
 
               <AnimatePresence>
@@ -239,7 +283,7 @@ export function TimePatternTab({
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 2, scale: 0.97 }}
                     transition={{ duration: 0.14 }}
-                    className="absolute left-0 top-full z-30 mt-2 w-64 rounded-xl border border-slate-200/80 bg-white/95 p-3 text-xs leading-relaxed text-slate-600 shadow-bento-dark backdrop-blur-md"
+                    className="absolute left-0 top-full z-30 mt-1.5 w-60 rounded-xl border border-slate-200/80 bg-white/95 p-3 text-xs leading-relaxed text-slate-600 shadow-bento-dark backdrop-blur-md"
                   >
                     <p className="font-semibold text-[#181C24]">
                       Batas Median Periode Ini
@@ -247,12 +291,6 @@ export function TimePatternTab({
                     <p className="mt-1 tabular-nums">
                       Volume: <strong>{formatNumberId(menuMatrix.medianQty, 1)}</strong>{" "}
                       · Harga: <strong>{formatRupiah(menuMatrix.medianPrice)}</strong>
-                    </p>
-                    <p className="mt-1.5">
-                      <strong>Bintang</strong> (laris &amp; mahal),{" "}
-                      <strong>Stabil</strong> (laris &amp; terjangkau),{" "}
-                      <strong>Potensial</strong> (jarang &amp; mahal),{" "}
-                      <strong>Lambat</strong> (target bundling penyelamat).
                     </p>
                   </motion.div>
                 )}
@@ -269,7 +307,7 @@ export function TimePatternTab({
                   type="button"
                   onClick={() => setActiveFilter(q)}
                   className={cn(
-                    "rounded-full px-3 py-1 text-xs font-semibold transition tabular-nums",
+                    "rounded-full px-2.5 py-1 text-[11px] font-semibold transition tabular-nums sm:px-3 sm:text-xs",
                     active
                       ? "bg-graphite text-white"
                       : "border border-slate-200/80 bg-white text-slate-600 hover:bg-slate-50"
@@ -282,7 +320,40 @@ export function TimePatternTab({
           </div>
         </div>
 
-        <div className="mt-4 overflow-x-auto">
+        {/* Mobile < 768px: Daftar Kartu 2 Baris (tanpa scroll samping) */}
+        <div className="mt-3 divide-y divide-slate-200/70 md:hidden">
+          {filteredMenu.map((item) => (
+            <div
+              key={item.menuName}
+              className="flex items-center justify-between gap-3 py-3"
+            >
+              <div className="min-w-0">
+                <p className="truncate text-xs font-semibold text-[#181C24]">
+                  {item.menuName}
+                </p>
+                <p className="mt-0.5 text-[11px] text-slate-500 tabular-nums">
+                  {item.category} · {formatNumberId(item.totalQty)}x
+                </p>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                <span className="text-xs font-bold text-[#181C24] tabular-nums">
+                  {formatShortRupiah(item.totalRevenue)}
+                </span>
+                <span
+                  className={cn(
+                    "inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold",
+                    QUADRANT_BADGE_STYLES[item.quadrant]
+                  )}
+                >
+                  {item.quadrant}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Tablet & Desktop >= 768px: Tabel Lengkap */}
+        <div className="mt-4 hidden overflow-x-auto md:block">
           <table className="w-full min-w-[540px] text-left text-xs sm:text-sm">
             <thead>
               <tr className="border-b border-slate-200/80 text-[11px] font-semibold uppercase tracking-wide text-slate-400">

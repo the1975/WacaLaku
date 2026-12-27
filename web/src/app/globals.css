@@ -27,6 +27,22 @@
     box-shadow: 0 0 6px rgba(0, 200, 83, 0.16);
   }
 
+  .delta-pill-pos-dark {
+    @apply inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold tabular-nums;
+    color: #4ade80;
+    background-color: rgba(0, 200, 83, 0.18);
+    border: 1px solid rgba(0, 200, 83, 0.42);
+    box-shadow: 0 0 10px rgba(0, 200, 83, 0.22);
+  }
+
+  .delta-pill-neg-dark {
+    @apply inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold tabular-nums;
+    color: #ff6b81;
+    background-color: rgba(255, 23, 68, 0.18);
+    border: 1px solid rgba(255, 23, 68, 0.42);
+    box-shadow: 0 0 10px rgba(255, 23, 68, 0.20);
+  }
+
   .delta-pill-neg {
     @apply inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold tabular-nums text-delta-neg sm:px-2.5 sm:text-xs;
     background-color: rgba(255, 23, 68, 0.10);

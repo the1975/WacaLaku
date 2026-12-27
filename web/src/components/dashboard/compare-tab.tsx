@@ -12,10 +12,11 @@ import {
   YAxis,
 } from "recharts";
 import type { AnalysisSummary } from "@/core";
-import { computeComparison, formatRupiah } from "@/core";
+import { computeComparison } from "@/core";
 import {
   formatCompactRupiah,
   formatNumberId,
+  formatShortRupiah,
   formatSignedDiff,
   formatSignedPercent,
 } from "@/lib/format";
@@ -62,6 +63,13 @@ function CompareTooltip({
   );
 }
 
+function shortPeriod(label: string): string {
+  const parts = label.trim().split(/\s+/);
+  if (parts.length < 2) return label;
+  const month = parts[0].length > 4 ? parts[0].slice(0, 3) : parts[0];
+  return `${month} ${parts.slice(1).join(" ")}`;
+}
+
 interface CompareTabProps {
   current: AnalysisSummary;
   baseline: AnalysisSummary | null;
@@ -99,7 +107,7 @@ export function CompareTab({
 
     return allHours.map((h) => ({
       hour: h,
-      label: `${String(h).padStart(2, "0")}:00`,
+      label: `${String(h).padStart(2, "0")}`,
       baselineReceipts: mapA.get(h) ?? 0,
       currentReceipts: mapB.get(h) ?? 0,
     }));
@@ -112,8 +120,8 @@ export function CompareTab({
           Bandingkan 2 Periode Transaksi
         </h2>
         <p className="mt-2 text-xs leading-relaxed text-slate-500 sm:text-sm">
-          Unggah satu file CSV/Excel periode pembanding (misalnya bulan
-          sebelumnya) untuk melihat perubahan omzet, struk, dan pola jam sibuk.
+          Unggah file CSV/Excel periode pembanding untuk melihat perubahan
+          omzet, struk, dan pola jam sibuk.
         </p>
         <div className="mt-5 flex flex-col items-center justify-center gap-2.5 sm:flex-row">
           <button
@@ -122,7 +130,7 @@ export function CompareTab({
             className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-graphite px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-graphite-hover sm:w-auto"
           >
             <Upload className="h-3.5 w-3.5" />
-            Unggah Periode Pembanding
+            Unggah Pembanding
           </button>
           <button
             type="button"
@@ -130,136 +138,148 @@ export function CompareTab({
             className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-brand/35 bg-white px-4 py-2.5 text-xs font-semibold text-brand transition hover:bg-brand-soft sm:w-auto"
           >
             <Sparkles className="h-3.5 w-3.5" />
-            Pakai Simulasi 2 Bulan
+            Simulasi 2 Bulan
           </button>
         </div>
       </section>
     );
   }
 
-  const deltaCards = [
-    {
-      label: "Total Omzet",
-      currentText: formatCompactRupiah(periodB.kpi.totalRevenue),
-      baselineText: formatCompactRupiah(periodA.kpi.totalRevenue),
-      deltaText: formatSignedPercent(comparison.deltas.totalRevenuePct, 1),
-      positive: comparison.deltas.totalRevenuePct >= 0,
-    },
-    {
-      label: "Total Struk",
-      currentText: formatNumberId(periodB.kpi.totalReceipts),
-      baselineText: formatNumberId(periodA.kpi.totalReceipts),
-      deltaText: formatSignedPercent(comparison.deltas.totalReceiptsPct, 1),
-      positive: comparison.deltas.totalReceiptsPct >= 0,
-    },
-    {
-      label: "Rata-rata Struk",
-      currentText: formatRupiah(periodB.kpi.averageBasketValue),
-      baselineText: formatRupiah(periodA.kpi.averageBasketValue),
-      deltaText: formatSignedPercent(
-        comparison.deltas.averageBasketValuePct,
-        1
-      ),
-      positive: comparison.deltas.averageBasketValuePct >= 0,
-    },
-    {
-      label: "Item per Struk",
-      currentText: periodB.kpi.averageItemsPerReceipt
-        .toFixed(2)
-        .replace(".", ","),
-      baselineText: periodA.kpi.averageItemsPerReceipt
-        .toFixed(2)
-        .replace(".", ","),
-      deltaText: formatSignedDiff(
-        comparison.deltas.averageItemsPerReceiptDiff,
-        2
-      ),
-      positive: comparison.deltas.averageItemsPerReceiptDiff >= 0,
-    },
-  ];
+  const revDiff = periodB.kpi.totalRevenue - periodA.kpi.totalRevenue;
+  const revDiffLabel = `${revDiff >= 0 ? "+" : "-"}${formatCompactRupiah(
+    Math.abs(revDiff)
+  )}`;
+
+  const quietA =
+    periodA.timePattern.quietWindow?.label
+      .replace(/:00/g, "")
+      .replace("-", "–") ?? "—";
+  const quietB =
+    periodB.timePattern.quietWindow?.label
+      .replace(/:00/g, "")
+      .replace("-", "–") ?? "—";
+  const quietSame = quietA === quietB;
 
   return (
-    <div className="space-y-5">
-      {/* Bar Pemilih Periode */}
-      <div className="bento-card flex flex-wrap items-center justify-between gap-3 p-3.5 sm:px-5">
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 font-semibold text-slate-700">
-            {periodA.periodLabel}
-          </span>
+    <div className="space-y-3.5 md:space-y-5">
+      {/* Kartu Hero Gelap: Pemilih Periode + Selisih Omzet */}
+      <section className="bento-card-dark p-4 lg:p-6">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 text-xs">
+            <span className="rounded-full bg-white/10 px-2.5 py-1 font-semibold text-slate-200">
+              {shortPeriod(periodA.periodLabel)}
+            </span>
+            <button
+              type="button"
+              onClick={() => setSwapped((v) => !v)}
+              aria-label="Tukar urutan periode"
+              title="Tukar urutan periode"
+              className="flex h-7 w-7 items-center justify-center rounded-full bg-white text-graphite transition hover:bg-brand-soft hover:text-brand"
+            >
+              <ArrowLeftRight className="h-3.5 w-3.5" />
+            </button>
+            <span className="rounded-full bg-brand px-2.5 py-1 font-semibold text-white">
+              {shortPeriod(periodB.periodLabel)}
+            </span>
+          </div>
+
           <button
             type="button"
-            onClick={() => setSwapped((v) => !v)}
-            title="Tukar urutan periode"
-            aria-label="Tukar urutan periode"
-            className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:border-brand/40 hover:text-brand"
+            onClick={onUploadBaselineClick}
+            aria-label="Ganti file pembanding"
+            title="Ganti file pembanding"
+            className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] text-slate-200 transition hover:bg-white/15"
           >
-            <ArrowLeftRight className="h-3.5 w-3.5" />
+            <Upload className="h-3.5 w-3.5" />
           </button>
-          <span className="rounded-full bg-brand-soft px-3 py-1 font-semibold text-brand">
-            {periodB.periodLabel}
+        </div>
+
+        <p className="mt-4 text-xs font-medium text-slate-400">Selisih Omzet</p>
+        <div className="mt-1 flex flex-wrap items-center gap-2.5">
+          <p className="text-2xl font-bold tracking-tight text-white tabular-nums sm:text-3xl">
+            {revDiffLabel}
+          </p>
+          <span
+            className={
+              comparison.deltas.totalRevenuePct >= 0
+                ? "delta-pill-pos-dark px-2.5 py-1 text-[11px]"
+                : "delta-pill-neg-dark px-2.5 py-1 text-[11px]"
+            }
+          >
+            {formatSignedPercent(comparison.deltas.totalRevenuePct, 1)}
           </span>
         </div>
 
-        <button
-          type="button"
-          onClick={onUploadBaselineClick}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-graphite transition hover:bg-slate-50"
-        >
-          <Upload className="h-3.5 w-3.5" />
-          Ganti Pembanding
-        </button>
-      </div>
+        <div className="my-3.5 h-px bg-white/10" />
 
-      {/* 4 Kartu Delta */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-        {deltaCards.map((card) => (
-          <div key={card.label} className="bento-card p-4 lg:p-5">
-            <p className="text-xs font-medium text-slate-500 sm:text-sm">
-              {card.label}
-            </p>
-            <p className="mt-1.5 text-xl font-bold tracking-tight text-[#181C24] tabular-nums sm:text-2xl">
-              {card.currentText}
-            </p>
-            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1.5">
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <p className="text-[11px] text-slate-400 sm:text-xs">Total Struk</p>
+            <div className="mt-1 flex flex-wrap items-center gap-1.5">
+              <span className="text-base font-bold text-white tabular-nums sm:text-lg">
+                {formatNumberId(periodB.kpi.totalReceipts)}
+              </span>
               <span
                 className={
-                  card.positive ? "delta-pill-pos" : "delta-pill-neg"
+                  comparison.deltas.totalReceiptsPct >= 0
+                    ? "delta-pill-pos-dark"
+                    : "delta-pill-neg-dark"
                 }
               >
-                {card.deltaText}
-              </span>
-              <span className="text-[11px] text-slate-400 tabular-nums">
-                {card.baselineText}
+                {formatSignedPercent(comparison.deltas.totalReceiptsPct, 1)}
               </span>
             </div>
           </div>
-        ))}
-      </div>
 
-      {/* Grafik Perbandingan Jam */}
+          <div>
+            <p className="text-[11px] text-slate-400 sm:text-xs">
+              Rata-rata Struk
+            </p>
+            <div className="mt-1 flex flex-wrap items-center gap-1.5">
+              <span className="text-base font-bold text-white tabular-nums sm:text-lg">
+                {formatShortRupiah(periodB.kpi.averageBasketValue)}
+              </span>
+              <span
+                className={
+                  comparison.deltas.averageBasketValuePct >= 0
+                    ? "delta-pill-pos-dark"
+                    : "delta-pill-neg-dark"
+                }
+              >
+                {formatSignedPercent(
+                  comparison.deltas.averageBasketValuePct,
+                  1
+                )}
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Grafik Perbandingan Pola Jam */}
       <section className="bento-card p-4 lg:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-semibold text-[#181C24] sm:text-base">
             Perbandingan Pola Jam
           </h2>
-          <div className="flex items-center gap-3 text-xs font-medium text-slate-600">
+          <div className="flex items-center gap-3 text-[11px] font-medium text-slate-600 sm:text-xs">
             <span className="inline-flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-sm bg-slate-300" />
-              {periodA.periodLabel}
+              <span className="h-2 w-2 rounded-full bg-slate-400" />
+              {shortPeriod(periodA.periodLabel)}
             </span>
             <span className="inline-flex items-center gap-1.5 text-brand">
-              <span className="h-2.5 w-2.5 rounded-sm bg-brand-bar" />
-              {periodB.periodLabel}
+              <span className="h-2 w-2 rounded-full bg-brand" />
+              {shortPeriod(periodB.periodLabel)}
             </span>
           </div>
         </div>
 
-        <div className="mt-4 overflow-x-auto pb-1">
-          <div className="h-[250px] min-w-[520px] sm:h-[290px] sm:min-w-0">
+        <div className="mt-3 overflow-x-auto pb-1">
+          <div className="h-[210px] min-w-[420px] sm:h-[260px] sm:min-w-0">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={hourlyData}
-                margin={{ top: 10, right: 6, left: -18, bottom: 2 }}
+                margin={{ top: 8, right: 4, left: -22, bottom: 2 }}
                 barGap={3}
               >
                 <CartesianGrid
@@ -271,14 +291,14 @@ export function CompareTab({
                   dataKey="label"
                   axisLine={false}
                   tickLine={false}
-                  tick={{ fill: "#64748B", fontSize: 11 }}
-                  dy={6}
+                  tick={{ fill: "#64748B", fontSize: 10 }}
+                  dy={5}
                 />
                 <YAxis
                   axisLine={false}
                   tickLine={false}
                   allowDecimals={false}
-                  tick={{ fill: "#94A3B8", fontSize: 11 }}
+                  tick={{ fill: "#94A3B8", fontSize: 10 }}
                 />
                 <Tooltip
                   cursor={{ fill: "rgba(99, 102, 241, 0.06)" }}
@@ -293,18 +313,65 @@ export function CompareTab({
                   dataKey="baselineReceipts"
                   fill="#CBD5E1"
                   radius={[4, 4, 0, 0]}
-                  maxBarSize={14}
+                  maxBarSize={12}
                   isAnimationActive={false}
                 />
                 <Bar
                   dataKey="currentReceipts"
                   fill="#4F46E5"
                   radius={[4, 4, 0, 0]}
-                  maxBarSize={14}
+                  maxBarSize={12}
                   isAnimationActive={false}
                 />
               </BarChart>
             </ResponsiveContainer>
+          </div>
+        </div>
+      </section>
+
+      {/* Perubahan Lainnya */}
+      <section className="bento-card p-4 lg:p-5">
+        <h3 className="text-sm font-semibold text-[#181C24]">
+          Perubahan Lainnya
+        </h3>
+        <div className="mt-2 divide-y divide-slate-200/70">
+          <div className="flex items-center justify-between gap-3 py-2.5">
+            <div>
+              <p className="text-xs font-semibold text-[#181C24] sm:text-sm">
+                Item per Struk
+              </p>
+              <p className="mt-0.5 text-[11px] text-slate-500 tabular-nums">
+                {periodA.kpi.averageItemsPerReceipt.toFixed(2).replace(".", ",")}{" "}
+                →{" "}
+                {periodB.kpi.averageItemsPerReceipt.toFixed(2).replace(".", ",")}
+              </p>
+            </div>
+            <span
+              className={
+                comparison.deltas.averageItemsPerReceiptDiff >= 0
+                  ? "delta-pill-pos"
+                  : "delta-pill-neg"
+              }
+            >
+              {formatSignedDiff(
+                comparison.deltas.averageItemsPerReceiptDiff,
+                2
+              )}
+            </span>
+          </div>
+
+          <div className="flex items-center justify-between gap-3 py-2.5">
+            <div>
+              <p className="text-xs font-semibold text-[#181C24] sm:text-sm">
+                Jam Sepi
+              </p>
+              <p className="mt-0.5 text-[11px] text-slate-500 tabular-nums">
+                {quietA} → {quietB}
+              </p>
+            </div>
+            <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-brand">
+              {quietSame ? "Stabil" : "Bergeser"}
+            </span>
           </div>
         </div>
       </section>
