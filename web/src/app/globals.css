@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-canvas text-[#181C24] antialiased selection:bg-brand-soft selection:text-brand;
+    background-image: radial-gradient(circle at top right, #eef2ff 0%, #f3f4f9 45%, #f8fafc 100%);
+    min-height: 100vh;
+  }
+}
+
+@layer components {
+  .bento-card {
+    @apply rounded-2xl border border-slate-200/80 bg-white/[0.86] backdrop-blur-md shadow-bento;
+  }
+
+  .bento-card-dark {
+    @apply rounded-2xl border border-white/10 bg-graphite text-slate-50 shadow-bento-dark;
+  }
+
+  .delta-pill-pos {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] sm:text-xs font-semibold tabular-nums text-delta-pos shadow-delta-pos;
+    background-color: rgba(0, 200, 83, 0.12);
+    border: 1px solid rgba(0, 200, 83, 0.35);
+  }
+
+  .delta-pill-neg {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] sm:text-xs font-semibold tabular-nums text-delta-neg shadow-delta-neg;
+    background-color: rgba(255, 23, 68, 0.10);
+    border: 1px solid rgba(255, 23, 68, 0.30);
+  }
+}
