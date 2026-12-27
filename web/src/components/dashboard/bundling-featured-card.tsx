@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, ChevronRight, Copy, HelpCircle } from "lucide-react";
+import { Check, ChevronRight, Copy, Eye } from "lucide-react";
 import { toast } from "sonner";
 import type { BundlingSummary, QuietWindow } from "@/core";
 import {
@@ -33,8 +33,9 @@ export function BundlingFeaturedCard({
     topMba?.defaultDiscountPct ?? topRescue?.defaultDiscountPct ?? 15
   );
   const [copied, setCopied] = useState(false);
-  const [infoOpen, setInfoOpen] = useState(false);
-  const infoRef = useRef<HTMLDivElement>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
+
+  const previewRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -50,15 +51,15 @@ export function BundlingFeaturedCard({
   }, []);
 
   useEffect(() => {
-    if (!infoOpen) return;
+    if (!previewOpen) return;
     const onOutside = (e: MouseEvent) => {
-      if (infoRef.current && !infoRef.current.contains(e.target as Node)) {
-        setInfoOpen(false);
+      if (previewRef.current && !previewRef.current.contains(e.target as Node)) {
+        setPreviewOpen(false);
       }
     };
     document.addEventListener("mousedown", onOutside);
     return () => document.removeEventListener("mousedown", onOutside);
-  }, [infoOpen]);
+  }, [previewOpen]);
 
   const itemA = topMba?.antecedent ?? topRescue?.anchorItem ?? "";
   const itemB = topMba?.consequent ?? topRescue?.slowItem ?? "";
@@ -66,11 +67,11 @@ export function BundlingFeaturedCard({
 
   if (!itemA || !itemB) {
     return (
-      <section className="bento-card p-4 md:bento-card-dark lg:p-6">
-        <h2 className="text-sm font-semibold text-[#181C24] md:text-slate-50 lg:text-base">
+      <section className="bento-card p-4 md:p-6">
+        <h2 className="text-sm font-semibold text-[#181C24] md:text-base">
           Top Bundling
         </h2>
-        <p className="mt-2 text-xs leading-relaxed text-slate-500 md:text-slate-300">
+        <p className="mt-2 text-xs leading-relaxed text-slate-500">
           Belum ditemukan pasangan menu yang kuat pada periode ini.
         </p>
       </section>
@@ -79,16 +80,16 @@ export function BundlingFeaturedCard({
 
   const promoPrice = calculatePromoPrice(normalPrice, discount);
   const sliderProgress = ((discount - 5) / (25 - 5)) * 100;
+  const promoText = generatePromoCopy({
+    itemA,
+    itemB,
+    normalPrice,
+    discountPct: discount,
+    quietWindowLabel: quietWindow?.label ?? null,
+  });
 
   const handleCopy = async () => {
-    const text = generatePromoCopy({
-      itemA,
-      itemB,
-      normalPrice,
-      discountPct: discount,
-      quietWindowLabel: quietWindow?.label ?? null,
-    });
-    const ok = await copyTextToClipboard(text);
+    const ok = await copyTextToClipboard(promoText);
     if (ok) {
       setCopied(true);
       toast.success("Teks promo berhasil disalin");
@@ -100,245 +101,177 @@ export function BundlingFeaturedCard({
   };
 
   return (
-    <>
-      {/* Mobile < 768px: Kartu Kaca Putih Ringkas */}
-      <motion.section
-        initial={animateIntro ? { opacity: 0, y: 8 } : false}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{
-          duration: 0.26,
-          delay: animateIntro ? 0.14 : 0,
-          ease: [0.22, 1, 0.36, 1],
-        }}
-        className="bento-card p-4 md:hidden"
-      >
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-[#181C24]">Top Bundling</h2>
-          {onOpenBundlingTab && (
-            <button
-              type="button"
-              onClick={onOpenBundlingTab}
-              aria-label="Buka tab Bundling"
-              className="rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-graphite"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
-          )}
-        </div>
-
-        <p className="mt-2 text-sm font-bold text-[#181C24]">
-          {itemA} + {itemB}
-        </p>
-
-        <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          {topMba ? (
-            <>
-              <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-brand tabular-nums">
-                Lift {topMba.lift.toFixed(2)}x
-              </span>
-              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 tabular-nums">
-                {Math.round(topMba.confidence * 100)}%
-              </span>
-            </>
-          ) : (
-            <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-brand">
-              Penyelamat
-            </span>
-          )}
-        </div>
-
-        <div className="mt-3.5 flex items-end justify-between gap-3 border-t border-slate-200/70 pt-3">
-          <div>
-            <p className="text-[11px] text-slate-400 line-through tabular-nums">
-              {formatRupiah(normalPrice)}
-            </p>
-            <p className="text-base font-bold tracking-tight text-brand tabular-nums">
-              {formatRupiah(promoPrice)}
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={handleCopy}
-            className={cn(
-              "inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-white transition duration-150",
-              copied
-                ? "bg-delta-posBright shadow-delta-pos"
-                : "bg-brand hover:bg-brand-hover"
-            )}
-          >
-            {copied ? (
-              <>
-                <Check className="h-3.5 w-3.5" />
-                <span>Tersalin</span>
-              </>
-            ) : (
-              <>
-                <Copy className="h-3.5 w-3.5" />
-                <span>Salin Promo</span>
-              </>
-            )}
-          </button>
-        </div>
-      </motion.section>
-
-      {/* Tablet & Desktop >= 768px: Kartu Graphite Gelap + Slider */}
-      <motion.section
-        initial={animateIntro ? { opacity: 0, y: 10 } : false}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{
-          duration: 0.28,
-          delay: animateIntro ? 0.1 : 0,
-          ease: [0.22, 1, 0.36, 1],
-        }}
-        className="bento-card-dark hidden h-full flex-col justify-between p-4 md:flex lg:p-6"
-      >
-        <div>
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-slate-50 lg:text-base">
-              Rekomendasi Bundling
+    <motion.section
+      initial={animateIntro ? { opacity: 0, y: 10 } : false}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{
+        duration: 0.28,
+        delay: animateIntro ? 0.16 : 0,
+        ease: [0.22, 1, 0.36, 1],
+      }}
+      className="bento-card p-4 md:p-6"
+    >
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-center lg:gap-6">
+        {/* Kiri: Label, Badge, & Nama Paket */}
+        <div className="lg:col-span-4">
+          <div className="flex items-center justify-between gap-2 lg:justify-start">
+            <h2 className="text-sm font-semibold text-[#181C24] md:text-base">
+              Top Bundling
             </h2>
-            <div ref={infoRef} className="relative">
-              <button
-                type="button"
-                onClick={() => setInfoOpen((v) => !v)}
-                onMouseEnter={() => setInfoOpen(true)}
-                onMouseLeave={() => setInfoOpen(false)}
-                aria-label="Penjelasan metrik bundling"
-                className="rounded-lg p-1 text-slate-400 transition hover:bg-white/10 hover:text-white"
-              >
-                <HelpCircle className="h-4 w-4" />
-              </button>
 
-              <AnimatePresence>
-                {infoOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 4, scale: 0.97 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 2, scale: 0.97 }}
-                    transition={{ duration: 0.14 }}
-                    className="absolute right-0 top-full z-30 mt-1.5 w-60 rounded-xl border border-slate-200/80 bg-white/95 p-3 text-xs leading-relaxed text-slate-600 shadow-bento-dark backdrop-blur-md"
-                  >
-                    {topMba ? (
-                      <>
-                        <p className="font-semibold text-[#181C24]">
-                          Arti Angka Bundling
-                        </p>
-                        <p className="mt-1">
-                          <strong className="text-[#181C24]">
-                            Lift {topMba.lift.toFixed(2)}x:
-                          </strong>{" "}
-                          peluang keduanya dibeli bareng lebih tinggi dibanding acak.
-                        </p>
-                        <p className="mt-1">
-                          <strong className="text-[#181C24]">
-                            {Math.round(topMba.confidence * 100)}%:
-                          </strong>{" "}
-                          pembeli {topMba.antecedent} ikut membeli{" "}
-                          {topMba.consequent}.
-                        </p>
-                      </>
-                    ) : (
-                      <>
-                        <p className="font-semibold text-[#181C24]">
-                          Bundling Penyelamat
-                        </p>
-                        <p className="mt-1">
-                          Pasangan otomatis antara menu ramai dan menu lambat untuk
-                          mendorong perputaran stok.
-                        </p>
-                      </>
-                    )}
-                  </motion.div>
+            {/* Mobile: panah ke tab Bundling; Tablet/Desktop: badge sejajar */}
+            <div className="flex items-center gap-1.5">
+              <div className="hidden items-center gap-1.5 md:flex">
+                {topMba ? (
+                  <>
+                    <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-brand tabular-nums">
+                      Lift {topMba.lift.toFixed(2)}x
+                    </span>
+                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 tabular-nums">
+                      {Math.round(topMba.confidence * 100)}%
+                    </span>
+                  </>
+                ) : (
+                  <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-brand">
+                    Penyelamat
+                  </span>
                 )}
-              </AnimatePresence>
-            </div>
-          </div>
+              </div>
 
-          <div className="mt-4 rounded-xl border border-white/10 bg-white/[0.04] p-4">
-            <p className="text-base font-semibold leading-snug text-white">
-              {itemA} + {itemB}
-            </p>
-            <div className="mt-2 flex flex-wrap items-center gap-1.5">
-              {topMba ? (
-                <>
-                  <span className="rounded-full bg-brand-soft/95 px-2.5 py-0.5 text-[11px] font-semibold text-brand tabular-nums">
-                    Lift {topMba.lift.toFixed(2)}x
-                  </span>
-                  <span className="rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-semibold text-graphite tabular-nums">
-                    {Math.round(topMba.confidence * 100)}%
-                  </span>
-                </>
-              ) : (
-                <span className="rounded-full bg-brand-soft/95 px-2.5 py-0.5 text-[11px] font-semibold text-brand">
-                  Penyelamat
-                </span>
+              {onOpenBundlingTab && (
+                <button
+                  type="button"
+                  onClick={onOpenBundlingTab}
+                  aria-label="Buka tab Bundling"
+                  className="rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-graphite md:hidden"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
               )}
             </div>
           </div>
 
-          <div className="mt-5">
-            <div className="flex items-center justify-between text-xs">
-              <label htmlFor="featured-discount" className="font-medium text-slate-300">
-                Diskon
-              </label>
-              <span className="font-semibold text-white tabular-nums">
-                {discount}%
+          <p className="mt-2 text-sm font-bold text-[#181C24] md:text-lg">
+            {itemA} + {itemB}
+          </p>
+
+          {/* Badge mobile di bawah nama paket */}
+          <div className="mt-2 flex flex-wrap items-center gap-1.5 md:hidden">
+            {topMba ? (
+              <>
+                <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-brand tabular-nums">
+                  Lift {topMba.lift.toFixed(2)}x
+                </span>
+                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 tabular-nums">
+                  {Math.round(topMba.confidence * 100)}%
+                </span>
+              </>
+            ) : (
+              <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-brand">
+                Penyelamat
               </span>
-            </div>
-            <input
-              id="featured-discount"
-              type="range"
-              min={5}
-              max={25}
-              step={1}
-              value={discount}
-              onChange={(e) => setDiscount(Number(e.target.value))}
-              className="wacalaku-slider mt-3 w-full"
-              style={{
-                background: `linear-gradient(to right, #4F46E5 0%, #4F46E5 ${sliderProgress}%, rgba(255,255,255,0.16) ${sliderProgress}%, rgba(255,255,255,0.16) 100%)`,
-              }}
-            />
-            <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-400 tabular-nums">
-              <span>5%</span>
-              <span>15%</span>
-              <span>25%</span>
-            </div>
+            )}
           </div>
         </div>
 
-        <div className="mt-6">
-          <p className="text-sm text-slate-400 line-through tabular-nums">
-            {formatRupiah(normalPrice)}
-          </p>
-          <p className="mt-0.5 text-2xl font-bold tracking-tight text-brand-light tabular-nums">
-            {formatRupiah(promoPrice)}
-          </p>
-
-          <button
-            type="button"
-            onClick={handleCopy}
-            className={cn(
-              "mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition duration-150",
-              copied
-                ? "bg-delta-posBright shadow-delta-pos"
-                : "bg-brand hover:bg-brand-hover"
-            )}
-          >
-            {copied ? (
-              <>
-                <Check className="h-4 w-4" />
-                <span>Tersalin</span>
-              </>
-            ) : (
-              <>
-                <Copy className="h-4 w-4" />
-                <span>Salin Promo</span>
-              </>
-            )}
-          </button>
+        {/* Tengah: Slider Diskon (Tampil di Tablet & Desktop) */}
+        <div className="hidden md:block lg:col-span-4">
+          <div className="flex items-center justify-between text-xs">
+            <label htmlFor="featured-discount" className="font-medium text-slate-500">
+              Diskon
+            </label>
+            <span className="font-semibold text-[#181C24] tabular-nums">
+              {discount}%
+            </span>
+          </div>
+          <input
+            id="featured-discount"
+            type="range"
+            min={5}
+            max={25}
+            step={1}
+            value={discount}
+            onChange={(e) => setDiscount(Number(e.target.value))}
+            className="wacalaku-slider mt-2.5 w-full"
+            style={{
+              background: `linear-gradient(to right, #4F46E5 0%, #4F46E5 ${sliderProgress}%, #E2E8F0 ${sliderProgress}%, #E2E8F0 100%)`,
+            }}
+          />
+          <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-400 tabular-nums">
+            <span>5%</span>
+            <span>15%</span>
+            <span>25%</span>
+          </div>
         </div>
-      </motion.section>
-    </>
+
+        {/* Kanan: Harga & Aksi */}
+        <div className="flex items-end justify-between gap-3 border-t border-slate-200/70 pt-3 md:items-center md:pt-4 lg:col-span-4 lg:flex-col lg:items-end lg:gap-2.5 lg:border-t-0 lg:pt-0">
+          <div className="flex flex-col md:flex-row md:items-baseline md:gap-2.5">
+            <p className="text-xs text-slate-400 line-through tabular-nums md:text-sm">
+              {formatRupiah(normalPrice)}
+            </p>
+            <p className="text-base font-bold tracking-tight text-brand tabular-nums md:text-xl">
+              {formatRupiah(promoPrice)}
+            </p>
+          </div>
+
+          <div ref={previewRef} className="relative flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setPreviewOpen((v) => !v)}
+              aria-label="Pratinjau teks promo"
+              className={cn(
+                "hidden h-9 w-9 items-center justify-center rounded-xl border transition md:inline-flex",
+                previewOpen
+                  ? "border-brand/40 bg-brand-soft text-brand"
+                  : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-graphite"
+              )}
+            >
+              <Eye className="h-4 w-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={handleCopy}
+              className={cn(
+                "inline-flex h-9 items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-semibold text-white transition duration-150 md:text-sm",
+                copied
+                  ? "bg-delta-posBright shadow-delta-pos"
+                  : "bg-brand hover:bg-brand-hover"
+              )}
+            >
+              {copied ? (
+                <>
+                  <Check className="h-3.5 w-3.5 md:h-4 md:w-4" />
+                  <span>Tersalin</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5 md:h-4 md:w-4" />
+                  <span>Salin Promo</span>
+                </>
+              )}
+            </button>
+
+            <AnimatePresence>
+              {previewOpen && (
+                <motion.div
+                  initial={{ opacity: 0, y: 6, scale: 0.97 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 4, scale: 0.97 }}
+                  transition={{ duration: 0.14 }}
+                  className="absolute bottom-full right-0 z-30 mb-2 w-72 rounded-xl border border-slate-200/80 bg-white/95 p-3 text-xs leading-relaxed text-slate-700 shadow-bento-dark backdrop-blur-xl"
+                >
+                  <p className="mb-1 text-[11px] font-semibold text-slate-400">
+                    Pratinjau Pesan WA / IG
+                  </p>
+                  <p>{promoText}</p>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </div>
+      </div>
+    </motion.section>
   );
 }

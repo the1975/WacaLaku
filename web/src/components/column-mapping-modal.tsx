@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
+  ChevronDown,
   Sparkles,
   X,
 } from "lucide-react";
@@ -83,7 +84,8 @@ export function ColumnMappingModal({
     (f) => f.required && !mapping[f.key]
   ).map((f) => f.label);
 
-  const allRequiredReady = missingStep1.length === 0 && missingStep2.length === 0;
+  const allRequiredReady =
+    missingStep1.length === 0 && missingStep2.length === 0;
   const canGoNext = missingStep1.length === 0;
   const canSubmit = Boolean(parsed) && allRequiredReady && !isSubmitting;
 
@@ -112,7 +114,7 @@ export function ColumnMappingModal({
   const renderField = (field: FieldDef) => {
     const isFilled = Boolean(mapping[field.key]);
     return (
-      <div key={field.key} className="space-y-1">
+      <div key={field.key} className="space-y-1.5">
         <label
           htmlFor={`map-${field.key}`}
           className="flex items-center justify-between text-[11px] font-semibold text-slate-600 sm:text-xs"
@@ -134,26 +136,32 @@ export function ColumnMappingModal({
             {field.required ? "Wajib" : "Opsional"}
           </span>
         </label>
-        <select
-          id={`map-${field.key}`}
-          value={mapping[field.key] ?? ""}
-          onChange={(e) =>
-            setMapping((prev) => ({
-              ...prev,
-              [field.key]: e.target.value || undefined,
-            }))
-          }
-          className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-[#181C24] outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/15 sm:text-sm"
-        >
-          <option value="">
-            {field.required ? "— Pilih kolom —" : "— Lewati —"}
-          </option>
-          {parsed?.headers.map((header) => (
-            <option key={header} value={header}>
-              {header}
+        <div className="relative">
+          <select
+            id={`map-${field.key}`}
+            value={mapping[field.key] ?? ""}
+            onChange={(e) =>
+              setMapping((prev) => ({
+                ...prev,
+                [field.key]: e.target.value || undefined,
+              }))
+            }
+            className="w-full appearance-none rounded-xl border border-slate-200 bg-white py-2.5 pl-3 pr-9 text-xs font-medium text-[#181C24] outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/15 sm:text-sm"
+          >
+            <option value="">
+              {field.required ? "— Pilih kolom —" : "— Lewati —"}
             </option>
-          ))}
-        </select>
+            {parsed?.headers.map((header) => (
+              <option key={header} value={header}>
+                {header}
+              </option>
+            ))}
+          </select>
+          <ChevronDown
+            className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+            strokeWidth={2}
+          />
+        </div>
       </div>
     );
   };
@@ -263,7 +271,7 @@ export function ColumnMappingModal({
 
                 {step === 1 ? (
                   <>
-                    <div className="space-y-1">
+                    <div className="space-y-1.5">
                       <label
                         htmlFor="period-label"
                         className="block text-[11px] font-semibold text-slate-600 sm:text-xs"
@@ -276,7 +284,7 @@ export function ColumnMappingModal({
                         value={periodLabel}
                         onChange={(e) => setPeriodLabel(e.target.value)}
                         placeholder="Contoh: Oktober 2026"
-                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-[#181C24] outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/15 sm:text-sm"
+                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-medium text-[#181C24] outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/15 sm:text-sm"
                       />
                     </div>
 

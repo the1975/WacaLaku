@@ -337,29 +337,29 @@ export default function DashboardPage() {
 
       <main className="mx-auto max-w-6xl px-3.5 pb-20 pt-3.5 sm:px-5 md:pb-10 md:pt-5 lg:px-6 lg:pt-6">
         {activeTab === "ringkasan" && (
-          <div className="space-y-3 md:space-y-4 lg:space-y-5">
-            <KpiRow
-              kpi={current.kpi}
-              comparison={comparison}
-              animateIntro={animateIntro}
-            />
+          <div className="grid grid-cols-1 gap-3.5 md:gap-4 lg:grid-cols-12 lg:gap-5">
+            <div className="lg:col-span-5">
+              <KpiRow
+                kpi={current.kpi}
+                comparison={comparison}
+                animateIntro={animateIntro}
+              />
+            </div>
 
-            {/* Mobile: Kartu Bundling tampil dulu; Tablet/Desktop: Grafik kiri, Bundling kanan */}
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-12 md:gap-4 lg:gap-5">
-              <div className="md:col-span-7 lg:col-span-8">
-                <HourlyChart
-                  timePattern={current.timePattern}
-                  animateIntro={animateIntro}
-                />
-              </div>
-              <div className="md:col-span-5 lg:col-span-4">
-                <BundlingFeaturedCard
-                  bundling={current.bundling}
-                  quietWindow={current.timePattern.quietWindow}
-                  animateIntro={animateIntro}
-                  onOpenBundlingTab={() => setActiveTab("bundling")}
-                />
-              </div>
+            <div className="lg:col-span-7">
+              <HourlyChart
+                timePattern={current.timePattern}
+                animateIntro={animateIntro}
+              />
+            </div>
+
+            <div className="lg:col-span-12">
+              <BundlingFeaturedCard
+                bundling={current.bundling}
+                quietWindow={current.timePattern.quietWindow}
+                animateIntro={animateIntro}
+                onOpenBundlingTab={() => setActiveTab("bundling")}
+              />
             </div>
           </div>
         )}

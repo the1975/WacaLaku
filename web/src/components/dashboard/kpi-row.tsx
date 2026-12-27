@@ -12,19 +12,6 @@ import {
   formatSignedPercent,
 } from "@/lib/format";
 
-interface KpiCardItem {
-  id: string;
-  label: string;
-  target: number;
-  format: (value: number) => string;
-  fullText: string;
-  delta?: {
-    text: string;
-    isPositive: boolean;
-    hint: string;
-  };
-}
-
 function CountUpValue({
   target,
   format,
@@ -72,171 +59,110 @@ interface KpiRowProps {
 }
 
 export function KpiRow({ kpi, comparison, animateIntro }: KpiRowProps) {
-  const [openHintId, setOpenHintId] = useState<string | null>(null);
-  const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
+  const [detailOpen, setDetailOpen] = useState(false);
 
   const baselineLabel = comparison?.baselinePeriod ?? "";
-
-  const items: KpiCardItem[] = [
-    {
-      id: "revenue",
-      label: "Total Omzet",
-      target: kpi.totalRevenue,
-      format: formatCompactRupiah,
-      fullText: formatRupiah(kpi.totalRevenue),
-      delta: comparison
-        ? {
-            text: formatSignedPercent(comparison.deltas.totalRevenuePct, 1),
-            isPositive: comparison.deltas.totalRevenuePct >= 0,
-            hint: `Dibanding ${baselineLabel}`,
-          }
-        : undefined,
-    },
-    {
-      id: "receipts",
-      label: "Total Struk",
-      target: kpi.totalReceipts,
-      format: (v) => formatNumberId(Math.round(v), 0),
-      fullText: `${formatNumberId(kpi.totalReceipts, 0)} struk valid`,
-      delta: comparison
-        ? {
-            text: formatSignedPercent(comparison.deltas.totalReceiptsPct, 1),
-            isPositive: comparison.deltas.totalReceiptsPct >= 0,
-            hint: `Dibanding ${baselineLabel}`,
-          }
-        : undefined,
-    },
-    {
-      id: "basket",
-      label: "Rata-rata Struk",
-      target: kpi.averageBasketValue,
-      format: (v) => formatRupiah(Math.round(v)),
-      fullText: `${formatRupiah(kpi.averageBasketValue)} per struk`,
-      delta: comparison
-        ? {
-            text: formatSignedPercent(
-              comparison.deltas.averageBasketValuePct,
-              1
-            ),
-            isPositive: comparison.deltas.averageBasketValuePct >= 0,
-            hint: `Dibanding ${baselineLabel}`,
-          }
-        : undefined,
-    },
-    {
-      id: "items",
-      label: "Item per Struk",
-      target: kpi.averageItemsPerReceipt,
-      format: (v) => v.toFixed(2).replace(".", ","),
-      fullText: `${formatNumberId(kpi.totalItemsSold, 0)} item terjual`,
-      delta: comparison
-        ? {
-            text: formatSignedDiff(
-              comparison.deltas.averageItemsPerReceiptDiff,
-              2
-            ),
-            isPositive: comparison.deltas.averageItemsPerReceiptDiff >= 0,
-            hint: `Selisih vs ${baselineLabel}`,
-          }
-        : undefined,
-    },
-  ];
-
-  const [rev, receipts, basket, avgItems] = items;
+  const revDelta = comparison?.deltas.totalRevenuePct ?? null;
+  const receiptsDelta = comparison?.deltas.totalReceiptsPct ?? null;
+  const basketDelta = comparison?.deltas.averageBasketValuePct ?? null;
+  const itemsDelta = comparison?.deltas.averageItemsPerReceiptDiff ?? null;
 
   return (
-    <>
-      {/* Mobile < 768px: 1 Kartu Hero Graphite Gelap Terpadu */}
-      <motion.section
-        aria-label="Ringkasan KPI"
-        initial={animateIntro ? { opacity: 0, y: 8 } : false}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-        onClick={() => setMobileDetailOpen((v) => !v)}
-        className="bento-card-dark cursor-pointer p-4 md:hidden"
-      >
-        <p className="text-xs font-medium text-slate-400">Total Omzet</p>
-        <div className="mt-1 flex items-center justify-between gap-2">
-          <p className="text-[26px] font-bold leading-none tracking-tight text-white tabular-nums">
+    <motion.section
+      aria-label="Ringkasan KPI"
+      initial={animateIntro ? { opacity: 0, y: 8 } : false}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+      onClick={() => setDetailOpen((v) => !v)}
+      className="bento-card-dark flex h-full cursor-pointer flex-col justify-between p-4 md:p-6"
+    >
+      <div>
+        <p className="text-xs font-medium text-slate-400 md:text-sm">
+          Total Omzet
+        </p>
+        <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 lg:justify-start lg:gap-3">
+          <p className="text-[28px] font-bold leading-none tracking-tight text-white tabular-nums md:text-4xl">
             <CountUpValue
-              target={rev.target}
-              format={rev.format}
+              target={kpi.totalRevenue}
+              format={formatCompactRupiah}
               animate={animateIntro}
             />
           </p>
-          {rev.delta && (
+          {revDelta !== null && (
             <span
               className={
-                rev.delta.isPositive
-                  ? "delta-pill-pos-dark px-2.5 py-1 text-[11px]"
-                  : "delta-pill-neg-dark px-2.5 py-1 text-[11px]"
+                revDelta >= 0
+                  ? "delta-pill-pos-dark px-2.5 py-1 text-[11px] md:text-xs"
+                  : "delta-pill-neg-dark px-2.5 py-1 text-[11px] md:text-xs"
               }
             >
-              {rev.delta.text}
+              {formatSignedPercent(revDelta, 1)}
             </span>
           )}
         </div>
+      </div>
 
-        <div className="my-3.5 h-px bg-white/10" />
+      <div>
+        <div className="my-4 h-px bg-white/10 md:my-5" />
 
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 gap-2 md:gap-4">
           <div>
-            <p className="text-[11px] text-slate-400">Struk</p>
-            <p className="mt-1 text-sm font-bold text-white tabular-nums">
+            <p className="text-[11px] text-slate-400 md:text-xs">Struk</p>
+            <p className="mt-1 text-sm font-bold text-white tabular-nums md:text-lg">
               {formatNumberId(kpi.totalReceipts)}
             </p>
-            {receipts.delta && (
+            {receiptsDelta !== null && (
               <span
                 className={
-                  receipts.delta.isPositive
+                  receiptsDelta >= 0
                     ? "delta-pill-pos-dark mt-1.5"
                     : "delta-pill-neg-dark mt-1.5"
                 }
               >
-                {receipts.delta.text}
+                {formatSignedPercent(receiptsDelta, 1)}
               </span>
             )}
           </div>
 
-          <div className="border-l border-white/10 pl-2.5">
-            <p className="text-[11px] text-slate-400">Rata-rata</p>
-            <p className="mt-1 text-sm font-bold text-white tabular-nums">
+          <div className="border-l border-white/10 pl-2.5 md:pl-4">
+            <p className="text-[11px] text-slate-400 md:text-xs">Rata-rata</p>
+            <p className="mt-1 text-sm font-bold text-white tabular-nums md:text-lg">
               {formatShortRupiah(kpi.averageBasketValue, false)}
             </p>
-            {basket.delta && (
+            {basketDelta !== null && (
               <span
                 className={
-                  basket.delta.isPositive
+                  basketDelta >= 0
                     ? "delta-pill-pos-dark mt-1.5"
                     : "delta-pill-neg-dark mt-1.5"
                 }
               >
-                {basket.delta.text}
+                {formatSignedPercent(basketDelta, 1)}
               </span>
             )}
           </div>
 
-          <div className="border-l border-white/10 pl-2.5">
-            <p className="text-[11px] text-slate-400">Item/Struk</p>
-            <p className="mt-1 text-sm font-bold text-white tabular-nums">
+          <div className="border-l border-white/10 pl-2.5 md:pl-4">
+            <p className="text-[11px] text-slate-400 md:text-xs">Item/Struk</p>
+            <p className="mt-1 text-sm font-bold text-white tabular-nums md:text-lg">
               {kpi.averageItemsPerReceipt.toFixed(2).replace(".", ",")}
             </p>
-            {avgItems.delta && (
+            {itemsDelta !== null && (
               <span
                 className={
-                  avgItems.delta.isPositive
+                  itemsDelta >= 0
                     ? "delta-pill-pos-dark mt-1.5"
                     : "delta-pill-neg-dark mt-1.5"
                 }
               >
-                {avgItems.delta.text}
+                {formatSignedDiff(itemsDelta, 2)}
               </span>
             )}
           </div>
         </div>
 
         <AnimatePresence>
-          {mobileDetailOpen && (
+          {detailOpen && (
             <motion.div
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
@@ -244,86 +170,17 @@ export function KpiRow({ kpi, comparison, animateIntro }: KpiRowProps) {
               transition={{ duration: 0.16 }}
               className="overflow-hidden"
             >
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-1 rounded-xl bg-white/[0.06] px-3 py-2 text-[11px] text-slate-300 tabular-nums">
-                <span>Omzet penuh: {formatRupiah(kpi.totalRevenue)}</span>
+              <div className="mt-3.5 flex flex-wrap items-center justify-between gap-1 rounded-xl bg-white/[0.06] px-3 py-2 text-[11px] text-slate-300 tabular-nums">
+                <span>
+                  {formatRupiah(kpi.totalRevenue)} ·{" "}
+                  {formatNumberId(kpi.totalItemsSold)} item terjual
+                </span>
                 {baselineLabel && <span>vs {baselineLabel}</span>}
               </div>
             </motion.div>
           )}
         </AnimatePresence>
-      </motion.section>
-
-      {/* Tablet & Desktop >= 768px: 4 Kartu Kaca Bento */}
-      <section
-        aria-label="Ringkasan KPI"
-        className="hidden md:grid md:grid-cols-4 md:gap-3 lg:gap-4"
-      >
-        {items.map((item, index) => {
-          const isOpen = openHintId === item.id;
-          return (
-            <motion.div
-              key={item.id}
-              initial={animateIntro ? { opacity: 0, y: 8 } : false}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.24,
-                delay: animateIntro ? index * 0.045 : 0,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-              onMouseEnter={() => setOpenHintId(item.id)}
-              onMouseLeave={() => setOpenHintId(null)}
-              onClick={() =>
-                setOpenHintId((prev) => (prev === item.id ? null : item.id))
-              }
-              className="bento-card relative cursor-pointer p-3.5 transition-colors duration-150 hover:border-slate-300/90 lg:p-5"
-            >
-              <p className="text-xs font-medium text-slate-500 lg:text-sm">
-                {item.label}
-              </p>
-              <p className="mt-1 text-lg font-bold tracking-tight text-[#181C24] tabular-nums lg:mt-1.5 lg:text-2xl">
-                <CountUpValue
-                  target={item.target}
-                  format={item.format}
-                  animate={animateIntro}
-                />
-              </p>
-
-              {item.delta && (
-                <div className="mt-2 lg:mt-2.5">
-                  <span
-                    className={
-                      item.delta.isPositive
-                        ? "delta-pill-pos"
-                        : "delta-pill-neg"
-                    }
-                  >
-                    {item.delta.text}
-                  </span>
-                </div>
-              )}
-
-              <AnimatePresence>
-                {isOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 4, scale: 0.97 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 2, scale: 0.97 }}
-                    transition={{ duration: 0.13 }}
-                    className="pointer-events-none absolute left-2 right-2 top-full z-20 mt-1.5 rounded-xl border border-slate-200/80 bg-white/95 px-2.5 py-2 text-[11px] shadow-bento backdrop-blur-md"
-                  >
-                    <p className="font-semibold text-[#181C24] tabular-nums">
-                      {item.fullText}
-                    </p>
-                    {item.delta && (
-                      <p className="mt-0.5 text-slate-500">{item.delta.hint}</p>
-                    )}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </motion.div>
-          );
-        })}
-      </section>
-    </>
+      </div>
+    </motion.section>
   );
 }
