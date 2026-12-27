@@ -1,4 +1,3 @@
-import { ReceiptText } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function BrandLogo({
@@ -9,14 +8,28 @@ export function BrandLogo({
   compact?: boolean;
 }) {
   return (
-    <span className={cn("inline-flex items-center gap-1.5 sm:gap-2 select-none", className)}>
+    <span className={cn("inline-flex items-center gap-2 select-none", className)}>
       <span
         className={cn(
-          "flex items-center justify-center rounded-xl border border-slate-200/80 bg-white text-graphite shadow-sm",
-          compact ? "h-7 w-7" : "h-7 w-7 sm:h-8 sm:w-8"
+          "flex shrink-0 items-center justify-center rounded-xl bg-graphite shadow-sm ring-1 ring-slate-900/10",
+          compact ? "h-7 w-7" : "h-8 w-8"
         )}
       >
-        <ReceiptText className={compact ? "h-3.5 w-3.5" : "h-3.5 w-3.5 sm:h-4 sm:w-4"} strokeWidth={2} />
+        <svg
+          viewBox="0 0 32 32"
+          fill="none"
+          aria-hidden="true"
+          className={compact ? "h-4 w-4" : "h-5 w-5"}
+        >
+          <path
+            d="M5.5 9.5L10.2 22.5L16 12L21.8 22.5L26.5 9.5"
+            stroke="#FFFFFF"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <circle cx="26.5" cy="9.5" r="2.6" fill="#818CF8" />
+        </svg>
       </span>
       <span
         className={cn(
@@ -24,7 +37,7 @@ export function BrandLogo({
           compact ? "text-[15px]" : "text-base sm:text-lg"
         )}
       >
-        WacaLaku
+        Waca<span className="text-brand">Laku</span>
       </span>
     </span>
   );
