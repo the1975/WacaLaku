@@ -331,14 +331,13 @@ export default function DashboardPage() {
       <input
         ref={fileInputRef}
         type="file"
-        accept=".csv,.xlsx,.xls"
         className="hidden"
         onChange={(e) => handleFileSelected(e.target.files?.[0])}
       />
 
-      <main className="mx-auto max-w-6xl px-4 pb-24 pt-5 sm:px-6 md:pb-10 lg:pt-6">
+      <main className="mx-auto max-w-6xl px-3.5 pb-20 pt-3.5 sm:px-5 md:pb-10 md:pt-5 lg:px-6 lg:pt-6">
         {activeTab === "ringkasan" && (
-          <div className="space-y-4 lg:space-y-5">
+          <div className="space-y-3 md:space-y-4 lg:space-y-5">
             <KpiRow
               kpi={current.kpi}
               comparison={comparison}
@@ -346,7 +345,7 @@ export default function DashboardPage() {
             />
 
             {/* Mobile: Kartu Bundling tampil dulu; Tablet/Desktop: Grafik kiri, Bundling kanan */}
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-12 lg:gap-5">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-12 md:gap-4 lg:gap-5">
               <div className="order-2 md:order-1 md:col-span-7 lg:col-span-8">
                 <HourlyChart
                   timePattern={current.timePattern}

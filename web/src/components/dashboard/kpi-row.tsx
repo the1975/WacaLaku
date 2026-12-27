@@ -72,7 +72,6 @@ interface KpiRowProps {
 
 export function KpiRow({ kpi, comparison, animateIntro }: KpiRowProps) {
   const [openHintId, setOpenHintId] = useState<string | null>(null);
-
   const baselineLabel = comparison?.baselinePeriod ?? "";
 
   const items: KpiCardItem[] = [
@@ -143,7 +142,7 @@ export function KpiRow({ kpi, comparison, animateIntro }: KpiRowProps) {
   return (
     <section
       aria-label="Ringkasan KPI"
-      className="grid grid-cols-2 gap-3 md:gap-3.5 lg:grid-cols-4 lg:gap-4"
+      className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-3 lg:gap-4"
     >
       {items.map((item, index) => {
         const isOpen = openHintId === item.id;
@@ -162,12 +161,12 @@ export function KpiRow({ kpi, comparison, animateIntro }: KpiRowProps) {
             onClick={() =>
               setOpenHintId((prev) => (prev === item.id ? null : item.id))
             }
-            className="bento-card relative cursor-pointer p-4 transition-colors duration-150 hover:border-slate-300/90 lg:p-5"
+            className="bento-card relative cursor-pointer p-3 transition-colors duration-150 hover:border-slate-300/90 md:p-3.5 lg:p-5"
           >
-            <p className="text-xs font-medium text-slate-500 sm:text-sm">
+            <p className="text-[11px] font-medium text-slate-500 md:text-xs lg:text-sm">
               {item.label}
             </p>
-            <p className="mt-1.5 text-xl font-bold tracking-tight text-[#181C24] tabular-nums sm:text-2xl">
+            <p className="mt-1 text-[17px] font-bold tracking-tight text-[#181C24] tabular-nums md:text-lg lg:mt-1.5 lg:text-2xl">
               <CountUpValue
                 target={item.target}
                 format={item.format}
@@ -176,7 +175,7 @@ export function KpiRow({ kpi, comparison, animateIntro }: KpiRowProps) {
             </p>
 
             {item.delta && (
-              <div className="mt-2.5">
+              <div className="mt-1.5 lg:mt-2.5">
                 <span
                   className={
                     item.delta.isPositive ? "delta-pill-pos" : "delta-pill-neg"
@@ -194,7 +193,7 @@ export function KpiRow({ kpi, comparison, animateIntro }: KpiRowProps) {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 2, scale: 0.97 }}
                   transition={{ duration: 0.13 }}
-                  className="pointer-events-none absolute left-3 right-3 top-full z-20 mt-1.5 rounded-xl border border-slate-200/80 bg-white/95 px-3 py-2 text-[11px] shadow-bento backdrop-blur-md"
+                  className="pointer-events-none absolute left-2 right-2 top-full z-20 mt-1.5 rounded-xl border border-slate-200/80 bg-white/95 px-2.5 py-2 text-[11px] shadow-bento backdrop-blur-md"
                 >
                   <p className="font-semibold text-[#181C24] tabular-nums">
                     {item.fullText}

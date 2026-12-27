@@ -492,7 +492,7 @@ export function DashboardNav({
           </div>
 
           {/* Mobile < 768px: Minimal Top Header */}
-          <div className="flex h-14 items-center justify-between md:hidden">
+          <div className="flex h-12 items-center justify-between md:hidden">
             <div className="flex items-center gap-2">
               <Link href="/" className="transition hover:opacity-85">
                 <BrandLogo />
@@ -524,7 +524,7 @@ export function DashboardNav({
         style={{ bottom: "max(1rem, env(safe-area-inset-bottom))" }}
         className="fixed left-1/2 z-40 -translate-x-1/2 md:hidden"
       >
-        <div className="flex items-center gap-1 rounded-full border border-white/15 bg-graphite/[0.88] p-1.5 shadow-bento-dark backdrop-blur-xl">
+        <div className="flex items-center gap-1 rounded-full border border-white/15 bg-graphite/[0.88] p-1 shadow-bento-dark backdrop-blur-xl">
           {DASHBOARD_TABS.map((tab) => {
             const Icon = TAB_ICONS[tab.id];
             const isActive = activeTab === tab.id;
@@ -536,7 +536,7 @@ export function DashboardNav({
                 aria-label={tab.label}
                 title={tab.label}
                 className={cn(
-                  "relative flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-150",
+                  "relative flex h-9 w-9 items-center justify-center rounded-full transition-colors duration-150",
                   isActive ? "text-white" : "text-slate-300 hover:text-white"
                 )}
               >
@@ -551,7 +551,7 @@ export function DashboardNav({
                     className="absolute inset-0 rounded-full bg-brand-bar shadow-sm"
                   />
                 )}
-                <Icon className="relative z-10 h-[18px] w-[18px]" strokeWidth={2} />
+                <Icon className="relative z-10 h-4 w-4" strokeWidth={2} />
               </button>
             );
           })}
@@ -563,9 +563,9 @@ export function DashboardNav({
             onClick={onUploadClick}
             aria-label="Upload CSV"
             title="Upload CSV"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition hover:bg-white/20"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition hover:bg-white/20"
           >
-            <Plus className="h-[18px] w-[18px]" strokeWidth={2.2} />
+            <Plus className="h-4 w-4" strokeWidth={2.2} />
           </button>
         </div>
       </nav>

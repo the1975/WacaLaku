@@ -26,8 +26,8 @@ function HourlyTooltip({ active, payload }: CustomTooltipProps) {
   const point = payload[0].payload;
 
   return (
-    <div className="rounded-xl border border-slate-200/80 bg-white/95 px-3 py-2 text-xs shadow-bento backdrop-blur-md tabular-nums">
-      <div className="flex items-center justify-between gap-4">
+    <div className="rounded-xl border border-slate-200/80 bg-white/95 px-2.5 py-2 text-[11px] shadow-bento backdrop-blur-md tabular-nums sm:px-3 sm:text-xs">
+      <div className="flex items-center justify-between gap-3">
         <span className="font-semibold text-[#181C24]">Jam {point.label}</span>
         <span
           className={
@@ -77,30 +77,30 @@ export function HourlyChart({ timePattern, animateIntro }: HourlyChartProps) {
         delay: animateIntro ? 0.16 : 0,
         ease: [0.22, 1, 0.36, 1],
       }}
-      className="bento-card flex h-full flex-col p-4 lg:p-6"
+      className="bento-card flex h-full flex-col p-3.5 md:p-4 lg:p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold text-[#181C24] sm:text-base">
+        <h2 className="text-[13px] font-semibold text-[#181C24] md:text-sm lg:text-base">
           Pola Jam Ramai &amp; Sepi
         </h2>
-        <div className="flex items-center gap-3 text-xs font-medium text-slate-600">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-white px-2.5 py-1">
+        <div className="flex items-center gap-2 text-[11px] font-medium text-slate-600 sm:gap-2.5 sm:text-xs">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-white px-2 py-0.5 sm:px-2.5 sm:py-1">
             <span className="h-2 w-2 rounded-full bg-graphite" />
             Ramai
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/20 bg-brand-soft/70 px-2.5 py-1 text-brand">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/20 bg-brand-soft/70 px-2 py-0.5 text-brand sm:px-2.5 sm:py-1">
             <span className="h-2 w-2 rounded-full bg-brand-bar" />
             {quietLegendLabel}
           </span>
         </div>
       </div>
 
-      <div className="mt-4 overflow-x-auto pb-1">
-        <div className="h-[245px] min-w-[500px] sm:h-[285px] sm:min-w-0">
+      <div className="mt-3 overflow-x-auto pb-1 lg:mt-4">
+        <div className="h-[205px] min-w-[440px] md:h-[250px] md:min-w-0 lg:h-[285px]">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={hourlyDistribution}
-              margin={{ top: 10, right: 6, left: -18, bottom: 2 }}
+              margin={{ top: 8, right: 4, left: -22, bottom: 2 }}
               barCategoryGap="26%"
             >
               <CartesianGrid
@@ -122,14 +122,14 @@ export function HourlyChart({ timePattern, animateIntro }: HourlyChartProps) {
                 dataKey="label"
                 axisLine={false}
                 tickLine={false}
-                tick={{ fill: "#64748B", fontSize: 11 }}
-                dy={6}
+                tick={{ fill: "#64748B", fontSize: 10 }}
+                dy={5}
               />
               <YAxis
                 axisLine={false}
                 tickLine={false}
                 allowDecimals={false}
-                tick={{ fill: "#94A3B8", fontSize: 11 }}
+                tick={{ fill: "#94A3B8", fontSize: 10 }}
               />
               <Tooltip
                 cursor={{ fill: "rgba(99, 102, 241, 0.06)" }}
@@ -137,8 +137,8 @@ export function HourlyChart({ timePattern, animateIntro }: HourlyChartProps) {
               />
               <Bar
                 dataKey="receiptCount"
-                radius={[6, 6, 0, 0]}
-                maxBarSize={26}
+                radius={[5, 5, 0, 0]}
+                maxBarSize={22}
                 isAnimationActive={animateIntro}
                 animationDuration={450}
               >
