@@ -49,6 +49,8 @@ export default function DashboardPage() {
   const [workspace, setWorkspace] = useState<StoredWorkspace | null>(null);
   const [activeTab, setActiveTab] = useState<DashboardTab>("ringkasan");
   const [animateIntro, setAnimateIntro] = useState(true);
+  const [grossMarginPct, setGrossMarginPct] = useState(50);
+  const [forecastHorizonDays, setForecastHorizonDays] = useState<7 | 14>(14);
 
   const [uploadTarget, setUploadTarget] = useState<UploadTarget>("current");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -366,15 +368,18 @@ export default function DashboardPage() {
 
         {activeTab === "bundling" && (
           <BundlingTab
-            bundling={current.bundling}
-            quietWindow={current.timePattern.quietWindow}
+            summary={current}
+            comparison={comparison}
+            grossMarginPct={grossMarginPct}
+            onGrossMarginChange={setGrossMarginPct}
           />
         )}
 
         {activeTab === "pola" && (
           <TimePatternTab
-            timePattern={current.timePattern}
-            menuMatrix={current.menuMatrix}
+            summary={current}
+            forecastHorizonDays={forecastHorizonDays}
+            onHorizonChange={setForecastHorizonDays}
           />
         )}
 
