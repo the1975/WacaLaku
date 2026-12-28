@@ -729,12 +729,16 @@ export async function exportAnalysisPdf(
       doc.setFont("helvetica", "normal");
       doc.setFontSize(7.6);
 
+      const menuListText =
+        rec.recommendedMenus.length > 0
+          ? ` | Menu Disarankan: ${rec.recommendedMenus.map((m) => `${m.name} (${m.role})`).join(", ")}`
+          : "";
       const evLines = doc.splitTextToSize(
-        cleanPdfText(`Temuan Data: ${rec.dataEvidence}`),
+        cleanPdfText(`Temuan Data: ${rec.dataEvidence}${menuListText}`),
         CONTENT_W - 7
       ) as string[];
       const ratLines = doc.splitTextToSize(
-        cleanPdfText(`Alasan (${rec.theoryName}): ${rec.rationale}`),
+        cleanPdfText(`Manfaat (${rec.theoryName}): ${rec.benefit} Cocok saat: ${rec.bestCondition}`),
         CONTENT_W - 7
       ) as string[];
       const stepText = rec.executionSteps

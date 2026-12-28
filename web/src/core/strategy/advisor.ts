@@ -214,6 +214,11 @@ export interface StockAndMenuPlan {
   pruneCandidates: MenuStockAdvice[];
 }
 
+export interface RecommendedMenuTarget {
+  name: string;
+  role: string;
+}
+
 export interface StrategicRecommendation {
   id: string;
   category: RecommendationCategory;
@@ -221,7 +226,10 @@ export interface StrategicRecommendation {
   theoryName: string;
   priority: "tinggi" | "sedang";
   dataEvidence: string;
+  benefit: string;
+  bestCondition: string;
   rationale: string;
+  recommendedMenus: RecommendedMenuTarget[];
   executionSteps: string[];
   flexibleMoments?: string[];
   simulatedMetric?: {
@@ -884,21 +892,56 @@ export function buildStrategyReport(
     calculateBreakEvenLift(disc, grossMarginPct)
   );
 
-  // 5. Rekomendasi Strategis Kontekstual (Luas, Berbasis Teori & Risiko)
+  // 5. Rekomendasi Strategis Kontekstual (Luas, Berbasis Teori, Kondisi & Menu Spesifik)
   const recommendations: StrategicRecommendation[] = [];
   const abv = summary.kpi.averageBasketValue;
   const goalThreshold = roundToNearest5000(abv * 1.25);
   const fdcLow = roundToNearest5000(abv * 1.15);
   const fdcHigh = roundToNearest5000(abv * 1.35);
 
-  const potentialMenus = summary.menuMatrix.items
+  const allMenus = summary.menuMatrix.items;
+  const potentialMenus = allMenus
     .filter((m) => m.quadrant === "Potensial")
     .slice(0, 3);
-  const starMenus = summary.menuMatrix.items
-    .filter((m) => m.quadrant === "Bintang")
+  const starMenus = allMenus
+    .filter((m) => m.quadrant === "Bintang" || m.quadrant === "Stabil")
+    .slice(0, 3);
+
+  const isDrinkCategory = (cat: string) =>
+    /kopi|coffee|minum|drink|tea|teh|non-kopi|latte/i.test(cat);
+  const topDrink =
+    allMenus.find((m) => isDrinkCategory(m.category)) ?? allMenus[0];
+  const topFood =
+    allMenus.find(
+      (m) =>
+        topDrink &&
+        m.menuName !== topDrink.menuName &&
+        m.category !== topDrink.category
+    ) ?? allMenus[1];
+
+  // Menu yang harganya paling pas untuk menutup selisih menuju ambang belanja
+  const thresholdGap = Math.max(10000, goalThreshold - abv);
+  const gapAddons = [...allMenus]
+    .filter((m) => !topDrink || m.menuName !== topDrink.menuName)
+    .sort(
+      (a, b) =>
+        Math.abs(a.avgUnitPrice - thresholdGap) -
+        Math.abs(b.avgUnitPrice - thresholdGap)
+    )
     .slice(0, 2);
 
   // Rekomendasi A: Goal-Gradient Effect (Ambang Belanja)
+  const goalMenus: RecommendedMenuTarget[] = [];
+  if (topDrink) {
+    goalMenus.push({ name: topDrink.menuName, role: "Menu Pemicu Awal" });
+  }
+  gapAddons.forEach((m) => {
+    goalMenus.push({
+      name: m.menuName,
+      role: `Penutup Selisih (${formatRp(m.avgUnitPrice)})`,
+    });
+  });
+
   recommendations.push({
     id: "goal_gradient_threshold",
     category: "pertumbuhan",
@@ -906,12 +949,19 @@ export function buildStrategyReport(
     theoryName: "Goal-Gradient Effect",
     priority: singleItemRatio >= 0.45 ? "tinggi" : "sedang",
     dataEvidence: `Rata-rata struk saat ini ${formatRp(abv)} dengan ${summary.kpi.averageItemsPerReceipt.toFixed(2)} item/struk${diag ? ` (${(singleItemRatio * 100).toFixed(0)}% struk hanya 1 item)` : ""}.`,
+    benefit:
+      "Menaikkan nilai rata-rata belanja per struk (ABV) dan jumlah item terjual tanpa memotong harga dasar seluruh menu.",
+    bestCondition:
+      "Paling efektif saat trafik pelanggan sudah ada, tetapi banyak yang cuma beli 1 item atau total belanja per struk terasa mentok.",
     rationale:
       "Pelanggan cenderung rela menambah 1 item pelengkap ketika selisih menuju batas hadiah/benefit terasa dekat, sehingga omzet naik tanpa menurunkan harga dasar seluruh menu.",
+    recommendedMenus: goalMenus,
     executionSteps: [
       `Pasang ambang belanja di kisaran ${formatRp(goalThreshold)} (~25% di atas rata-rata struk sekarang).`,
       "Berikan benefit bernilai tinggi bagi pembeli tapi murah bagi kafe (misalnya gratis upgrade ukuran, extra shot/topping, atau potongan nominal kecil pada item ke-2).",
-      "Latih kasir menyebut selisihnya saat transaksi hampir mencapai ambang (misal: 'Tambah Rp 10.000 lagi sudah dapat gratis upgrade').",
+      gapAddons[0]
+        ? `Latih kasir menyebut selisihnya sambil menawarkan ${gapAddons[0].menuName} (misal: 'Tambah sedikit lagi pakai ${gapAddons[0].menuName}, langsung dapat benefit').`
+        : "Latih kasir menyebut selisihnya saat transaksi hampir mencapai ambang (misal: 'Tambah Rp 10.000 lagi sudah dapat gratis upgrade').",
     ],
     simulatedMetric: {
       label: "Target Ambang Belanja",
@@ -928,6 +978,14 @@ export function buildStrategyReport(
   const quietText = summary.timePattern.quietWindow
     ? `jendela sepi ${summary.timePattern.quietWindow.label}`
     : "hari kerja yang lebih lengang";
+  const fdcMenus: RecommendedMenuTarget[] = [];
+  if (topDrink) {
+    fdcMenus.push({ name: topDrink.menuName, role: "Minuman Paket Voucher" });
+  }
+  if (topFood) {
+    fdcMenus.push({ name: topFood.menuName, role: "Camilan Paket Voucher" });
+  }
+
   recommendations.push({
     id: "demand_smoothing_activation",
     category: "stabilisasi",
@@ -940,10 +998,15 @@ export function buildStrategyReport(
     dataEvidence: diag
       ? `Rata-rata omzet hari kerja ${formatRp(wdRev)} vs akhir pekan ${formatRp(weRev)} (CV harian ${(dailyCv * 100).toFixed(0)}%) dengan ${quietText}.`
       : `Terdeteksi ${quietText} yang masih memiliki ruang kapasitas kursi dan mesin.`,
+    benefit:
+      "Membantu menutup biaya tetap (sewa, listrik, gaji staf) saat jam/hari lengang sekaligus menjaga omzet per jam kursi tetap stabil.",
+    bestCondition:
+      "Cocok saat omzet hari kerja dan akhir pekan jomplang, fluktuasi harian tinggi, atau banyak kursi kosong di jam operasional tengah.",
     rationale:
-      "Biaya tetap (sewa, listrik, gaji staf) tetap berjalan di jam/hari sepi. Mengisi kapasitas kosong lewat acara terkurasi dengan sistem tiket/FDC menjaga pendapatan per jam kursi (RevPASH) tetap stabil tanpa membakar margin lewat perang diskon.",
+      "Biaya tetap tetap berjalan meski kursi kosong. Mengisi kapasitas lengang lewat acara terkurasi dengan sistem tiket/FDC menjaga pendapatan per jam kursi (RevPASH) tanpa membakar margin lewat perang diskon.",
+    recommendedMenus: fdcMenus,
     executionSteps: [
-      `Jika mengadakan acara berdurasi 2–3 jam, gunakan sistem First Drink Charge (FDC) / voucher menu di kisaran ${formatRp(fdcLow)}–${formatRp(fdcHigh)} (1,15–1,35x ABV) yang dapat ditukar paket 1 minuman + 1 camilan siap saji.`,
+      `Jika mengadakan acara berdurasi 2–3 jam, gunakan sistem First Drink Charge (FDC) / voucher menu di kisaran ${formatRp(fdcLow)}–${formatRp(fdcHigh)} (1,15–1,35x ABV)${topDrink && topFood ? ` yang dapat ditukar paket ${topDrink.menuName} + ${topFood.menuName}` : ""}.`,
       "Pilih jadwal pada hari/jam lengang agar tidak mengganggu perputaran meja pelanggan reguler di jam puncak.",
       "Ukur efektivitasnya lewat kenaikan total struk dan perbandingan omzet sebelum vs sesudah periode di tab Bandingkan.",
     ],
@@ -966,6 +1029,13 @@ export function buildStrategyReport(
   });
 
   // Rekomendasi C: Retensi & Habit Loop
+  const retentionMenus: RecommendedMenuTarget[] = starMenus
+    .slice(0, 2)
+    .map((m) => ({
+      name: m.menuName,
+      role: "Menu Program Stempel",
+    }));
+
   recommendations.push({
     id: "retention_habit_loop",
     category: "stabilisasi",
@@ -974,12 +1044,17 @@ export function buildStrategyReport(
     priority: dailyCv > 0.3 || weekendGapRatio >= 1.35 ? "tinggi" : "sedang",
     dataEvidence:
       starMenus.length > 0
-        ? `Menu andalan seperti ${starMenus.map((m) => m.menuName).join(" & ")} menjadi penarik kunjungan utama (${(top3Share * 100).toFixed(0)}% omzet di top-3 menu).`
+        ? `Menu andalan seperti ${starMenus.slice(0, 2).map((m) => m.menuName).join(" & ")} menjadi penarik kunjungan utama (${(top3Share * 100).toFixed(0)}% omzet di top-3 menu).`
         : `Total ${summary.kpi.totalReceipts} struk tercatat pada periode ${summary.periodLabel}.`,
+    benefit:
+      "Menjaga arus kas lebih terprediksi dari kunjungan pelanggan rutin dengan biaya promosi yang umumnya jauh lebih hemat dibanding terus beriklan mencari pelanggan baru.",
+    bestCondition:
+      "Cocok saat kafe sudah punya menu favorit yang jelas, tetapi kunjungan hari kerja (Senin–Kamis) masih naik-turun.",
     rationale:
       "Menjaga arus kas tetap stabil umumnya lebih murah lewat kunjungan berulang pelanggan lama daripada terus-menerus membeli iklan untuk mencari pelanggan baru.",
+    recommendedMenus: retentionMenus,
     executionSteps: [
-      "Gunakan kartu stempel sederhana (fisik/WhatsApp) dengan rasio aman, misalnya beli 7–8 minuman gratis 1 minuman reguler (setara diskon efektif ~11–12% yang hanya keluar jika pelanggan benar-benar kembali).",
+      `Gunakan kartu stempel sederhana (fisik/WhatsApp) khusus pembelian ${starMenus[0]?.menuName ?? "menu andalan"} dengan rasio aman, misalnya beli 7–8 gratis 1 (diskon efektif ~11–12% yang hanya keluar jika pelanggan kembali).`,
       "Untuk menstabilkan hari kerja, berikan stempel ganda khusus transaksi Senin–Kamis atau paket langganan kopi mingguan untuk pekerja/mahasiswa sekitar.",
     ],
     risks: [
@@ -997,8 +1072,16 @@ export function buildStrategyReport(
       theoryName: "Menu Psychology & Suggestive Selling",
       priority: "sedang",
       dataEvidence: `Ada ${potentialMenus.length} menu berharga di atas median (${formatRp(summary.menuMatrix.medianPrice)}) namun volumenya masih di bawah median, antara lain: ${potentialMenus.map((m) => m.menuName).join(", ")}.`,
+      benefit:
+        "Mendorong penjualan menu bernilai jual tinggi sehingga kontribusi laba per porsi meningkat tanpa perlu memberi diskon.",
+      bestCondition:
+        "Ideal saat ada menu premium/andalan yang harganya sudah baik tetapi penjualannya tertinggal karena kurang terlihat di daftar menu atau jarang ditawarkan kasir.",
       rationale:
         "Menu Potensial umumnya memiliki kontribusi rupiah per porsi yang baik. Masalahnya sering bukan harga terlalu mahal, melainkan kurang terlihat atau kurang direkomendasikan di kasir.",
+      recommendedMenus: potentialMenus.map((m) => ({
+        name: m.menuName,
+        role: `Sorot di Menu (${formatRp(m.avgUnitPrice)})`,
+      })),
       executionSteps: [
         `Posisikan ${potentialMenus[0].menuName} di kotak sorotan buku menu dengan label 'Rekomendasi Barista' dan foto paling jelas.`,
         "Berikan deskripsi rasa singkat yang konkret (tekstur, aroma, tingkat manis) agar pembeli berani mencoba tanpa harus didiskon.",
@@ -1013,6 +1096,14 @@ export function buildStrategyReport(
   // Rekomendasi E: Manajemen Antrean Jam Puncak (Theory of Constraints)
   if (summary.timePattern.peakHour !== null) {
     const peakLabel = `${String(summary.timePattern.peakHour).padStart(2, "0")}:00`;
+    const peakMenus: RecommendedMenuTarget[] = [];
+    if (topFood) {
+      peakMenus.push({ name: topFood.menuName, role: "Upsell Siap Saji" });
+    }
+    if (topDrink) {
+      peakMenus.push({ name: topDrink.menuName, role: "Prep Sebelum Puncak" });
+    }
+
     recommendations.push({
       id: "peak_hour_throughput",
       category: "operasional",
@@ -1020,11 +1111,16 @@ export function buildStrategyReport(
       theoryName: "Theory of Constraints (Manajemen Antrean)",
       priority: "sedang",
       dataEvidence: `Jam tersibuk terjadi pukul ${peakLabel}. Di jam puncak, hambatan utama omzet umumnya kapasitas racik/antrean, bukan kurangnya diskon.`,
+      benefit:
+        "Mempercepat antrean, mencegah calon pelanggan batal masuk (balking), dan tetap menambah omzet per struk lewat item siap saji.",
+      bestCondition:
+        "Sangat penting saat pesanan menumpuk di jam sibuk hingga barista/dapur kewalahan dan waktu tunggu pelanggan mulai panjang.",
       rationale:
         "Memberi diskon di jam ramai justru mengkanibalisasi margin dan memperpanjang antrean hingga calon pembeli batal masuk (balking). Fokus jam puncak adalah mempercepat output dan menambah item siap saji.",
+      recommendedMenus: peakMenus,
       executionSteps: [
-        "Hindari promo diskon di jam puncak; alihkan ke upsell camilan siap saji (pastry/botolan) di dekat kasir yang tidak menambah beban kerja barista.",
-        "Lakukan persiapan bahan (mise en place) untuk menu Kelas A sebelum jam puncak dimulai.",
+        `Hindari promo diskon di jam puncak; alihkan ke upsell menu cepat/siap saji seperti ${topFood?.menuName ?? "pastry/camilan di etalase kasir"} yang tidak menambah beban kerja barista.`,
+        `Lakukan persiapan bahan (mise en place) untuk ${topDrink?.menuName ?? "menu Kelas A"} 30 menit sebelum pukul ${peakLabel}.`,
       ],
       risks: [
         "Menawarkan menu upsell yang butuh waktu masak/racik lama di jam puncak justru memperlambat seluruh antrean.",

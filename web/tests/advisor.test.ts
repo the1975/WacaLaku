@@ -174,6 +174,8 @@ describe("Strategy Advisor & Deterministic Analytics", () => {
     expect(menuFc!.projectedTotalQty).toBeGreaterThan(0);
 
     expect(PDF_SECTION_CATALOG.some((s) => s.tier === "pro")).toBe(true);
+    expect(report.recommendations.every((r) => r.benefit.length > 10 && r.bestCondition.length > 10)).toBe(true);
+    expect(report.recommendations.some((r) => r.recommendedMenus.length > 0)).toBe(true);
   });
 
   it("menandai proyeksi kurang andal jika sampel di bawah 14 hari aktif", () => {

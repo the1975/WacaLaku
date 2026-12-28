@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
+  ArrowUpRight,
   Check,
   ChevronDown,
   Copy,
@@ -119,6 +120,7 @@ export function BundlingTab({
   const [expandedMenu, setExpandedMenu] = useState<string | null>(null);
 
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const simulatorRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     return () => {
@@ -452,7 +454,10 @@ export function BundlingTab({
           ) : (
             <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-12 lg:gap-4">
               {/* Simulator Gelap Ringkas */}
-              <section className="bento-card-dark flex flex-col justify-between p-4 lg:col-span-6 lg:p-5">
+              <section
+                ref={simulatorRef}
+                className="bento-card-dark flex scroll-mt-20 flex-col justify-between p-4 lg:col-span-6 lg:p-5"
+              >
                 <div className="space-y-3.5">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-1.5">
@@ -672,28 +677,50 @@ export function BundlingTab({
               <div className="space-y-3.5 lg:col-span-6">
                 {otherItems.length > 0 && (
                   <section className="bento-card p-4 lg:p-5">
-                    <h3 className="text-sm font-semibold text-[#181C24]">
-                      Pilih Pasangan Lainnya
-                    </h3>
-                    <div className="mt-2 divide-y divide-slate-200/70">
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <h3 className="text-sm font-semibold text-[#181C24]">
+                          Pilih Pasangan Lainnya
+                        </h3>
+                        <p className="mt-0.5 text-[11px] text-slate-500">
+                          Ketuk pasangan untuk ubah rekomendasi di simulator atas
+                        </p>
+                      </div>
+                    </div>
+                    <div className="mt-3 space-y-2">
                       {otherItems.map(({ item, idx }) => (
                         <button
                           key={item.id}
                           type="button"
-                          onClick={() => setSelectedIndex(idx)}
-                          className="-mx-2 flex w-[calc(100%+16px)] items-center justify-between gap-3 rounded-xl px-2 py-2.5 text-left transition hover:bg-slate-50"
+                          onClick={() => {
+                            setSelectedIndex(idx);
+                            simulatorRef.current?.scrollIntoView({
+                              behavior: "smooth",
+                              block: "nearest",
+                            });
+                            toast.success(
+                              `Simulator diganti ke ${item.itemA} + ${item.itemB}`
+                            );
+                          }}
+                          className="group flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/50 px-3 py-2.5 text-left transition hover:border-brand/40 hover:bg-brand-soft/30 active:scale-[0.99]"
                         >
                           <div className="min-w-0">
-                            <p className="truncate text-xs font-semibold text-[#181C24] sm:text-sm">
+                            <p className="truncate text-xs font-semibold text-[#181C24] group-hover:text-brand sm:text-sm">
                               {item.itemA} + {item.itemB}
                             </p>
                             <p className="mt-0.5 text-[11px] text-slate-500 tabular-nums">
                               {item.subline}
                             </p>
                           </div>
-                          <span className="shrink-0 text-xs font-bold text-[#181C24] tabular-nums">
-                            {formatRupiah(item.normalPrice)}
-                          </span>
+                          <div className="flex shrink-0 items-center gap-2">
+                            <span className="text-xs font-bold text-[#181C24] tabular-nums">
+                              {formatRupiah(item.normalPrice)}
+                            </span>
+                            <span className="inline-flex items-center gap-0.5 rounded-lg border border-brand/25 bg-white px-2 py-1 text-[10px] font-semibold text-brand shadow-sm transition group-hover:bg-brand group-hover:text-white">
+                              <span>Pilih</span>
+                              <ArrowUpRight className="h-3 w-3" />
+                            </span>
+                          </div>
                         </button>
                       ))}
                     </div>
@@ -861,6 +888,23 @@ export function BundlingTab({
                         {rec.dataEvidence}
                       </p>
                     )}
+
+                    {/* Chip Ringkas Menu Paling Disarankan Sistem */}
+                    {rec.recommendedMenus.length > 0 && (
+                      <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+                        <span className="text-[10px] font-semibold text-slate-400">
+                          Disarankan:
+                        </span>
+                        {rec.recommendedMenus.map((m) => (
+                          <span
+                            key={m.name}
+                            className="inline-flex items-center rounded-full border border-slate-200/80 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-[#181C24]"
+                          >
+                            {m.name}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
 
                   <div className="mt-3 border-t border-slate-200/70 pt-2.5">
@@ -872,7 +916,7 @@ export function BundlingTab({
                       <span>
                         {isOpen
                           ? "Tutup detail"
-                          : `Langkah eksekusi & ${rec.risks.length} risiko`}
+                          : `Manfaat, kondisi cocok & ${rec.risks.length} risiko`}
                       </span>
                       <ChevronDown
                         className={cn(
@@ -884,8 +928,53 @@ export function BundlingTab({
 
                     {isOpen && (
                       <div className="mt-2.5 space-y-2.5 text-xs leading-relaxed">
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                          <div className="rounded-xl border border-emerald-200/70 bg-emerald-50/50 p-2.5">
+                            <p className="text-[10px] font-bold uppercase tracking-wide text-delta-pos">
+                              Manfaat Teori Ini
+                            </p>
+                            <p className="mt-1 text-[11px] text-slate-700">
+                              {rec.benefit}
+                            </p>
+                          </div>
+
+                          <div className="rounded-xl border border-indigo-200/70 bg-indigo-50/40 p-2.5">
+                            <p className="text-[10px] font-bold uppercase tracking-wide text-brand">
+                              Cocok Saat Kondisi
+                            </p>
+                            <p className="mt-1 text-[11px] text-slate-700">
+                              {rec.bestCondition}
+                            </p>
+                          </div>
+                        </div>
+
+                        {rec.recommendedMenus.length > 0 && (
+                          <div className="rounded-xl border border-slate-200/80 bg-slate-50/80 p-2.5">
+                            <p className="text-[11px] font-semibold text-[#181C24]">
+                              Menu Paling Disarankan Sistem (Dari Data Kamu)
+                            </p>
+                            <div className="mt-1.5 space-y-1">
+                              {rec.recommendedMenus.map((m) => (
+                                <div
+                                  key={m.name}
+                                  className="flex items-center justify-between gap-2 text-[11px]"
+                                >
+                                  <span className="font-semibold text-[#181C24]">
+                                    {m.name}
+                                  </span>
+                                  <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-medium text-slate-500 shadow-sm">
+                                    {m.role}
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
                         <p className="text-slate-600">
-                          <strong className="text-[#181C24]">Alasan:</strong>{" "}
+                          <strong className="text-[#181C24]">
+                            Kenapa {rec.theoryName}:
+                          </strong>{" "}
                           {rec.rationale}
                         </p>
 
