@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { Providers } from "@/components/providers";
 import { isAuthConfigured } from "@/lib/auth";
 import "./globals.css";
@@ -7,6 +7,12 @@ import "./globals.css";
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   variable: "--font-plus-jakarta",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-jetbrains-mono",
   display: "swap",
 });
 
@@ -24,7 +30,10 @@ export default function RootLayout({
   const authEnabled = isAuthConfigured();
 
   return (
-    <html lang="id" className={plusJakarta.variable}>
+    <html
+      lang="id"
+      className={`${plusJakarta.variable} ${jetbrainsMono.variable}`}
+    >
       <body className="font-sans">
         <Providers authEnabled={authEnabled}>{children}</Providers>
       </body>

@@ -86,3 +86,10 @@
     cursor: pointer;
   }
 }
+
+@layer utilities {
+  .font-mono-tech {
+    font-family: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo,
+      Monaco, Consolas, monospace;
+  }
+}
