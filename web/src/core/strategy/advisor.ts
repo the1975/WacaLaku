@@ -326,6 +326,22 @@ function getDayIndexUtc(dt: Date): number {
  * Menghitung kenaikan volume minimal (%) agar total laba kotor tidak turun saat memberi diskon.
  * Rumus: d / (m - d) * 100%
  */
+export function getPlainAbcLabel(abc: AbcClass): string {
+  if (abc === "A") return "Utama";
+  if (abc === "B") return "Penopang";
+  return "Kecil";
+}
+
+export function getPlainXyzLabel(xyz: XyzClass): string {
+  if (xyz === "X") return "Stabil";
+  if (xyz === "Y") return "Musiman";
+  return "Jarang";
+}
+
+export function getPlainStockProfile(abc: AbcClass, xyz: XyzClass): string {
+  return `${getPlainAbcLabel(abc)} · ${getPlainXyzLabel(xyz)}`;
+}
+
 export function calculateBreakEvenLift(
   discountPct: number,
   grossMarginPct: number
@@ -788,7 +804,15 @@ export function buildStrategyReport(
 
   const dailyCv = diag?.dailyRevenueCv ?? 0;
   const singleItemRatio = diag?.singleItemReceiptRatio ?? 0;
-  const top3Share = diag?.top3MenuRevenueShare ?? 0;
+  const fallbackTop3Share = (() => {
+    if (summary.kpi.totalRevenue <= 0) return 0;
+    const top3Rev = [...summary.menuMatrix.items]
+      .sort((a, b) => b.totalRevenue - a.totalRevenue)
+      .slice(0, 3)
+      .reduce((acc, m) => acc + m.totalRevenue, 0);
+    return top3Rev / summary.kpi.totalRevenue;
+  })();
+  const top3Share = diag?.top3MenuRevenueShare ?? fallbackTop3Share;
   const wdRev = diag?.weekdayAvgRevenue ?? 0;
   const weRev = diag?.weekendAvgRevenue ?? 0;
   const weekendGapRatio = wdRev > 0 ? weRev / wdRev : 1;
@@ -832,7 +856,7 @@ export function buildStrategyReport(
     {
       id: "pareto",
       label: "Konsentrasi Top-3 Menu",
-      valueText: diag ? `${(top3Share * 100).toFixed(0)}% omzet` : "—",
+      valueText: top3Share > 0 ? `${(top3Share * 100).toFixed(0)}% omzet` : "—",
       status:
         top3Share >= 0.6 ? "kritis" : top3Share >= 0.45 ? "perhatian" : "sehat",
       insight:

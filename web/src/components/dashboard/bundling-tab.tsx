@@ -27,6 +27,7 @@ import {
   calculatePromoPrice,
   formatRupiah,
   generateStrategicPromoCopy,
+  getPlainStockProfile,
 } from "@/core";
 import { copyTextToClipboard } from "@/lib/clipboard";
 import { formatNumberId, formatShortRupiah } from "@/lib/format";
@@ -1096,7 +1097,7 @@ export function BundlingTab({
                           </span>
                           {item.hasHaloSignal && (
                             <span className="shrink-0 rounded-full border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[9px] font-semibold text-amber-800">
-                              Halo
+                              Penarik Rombongan
                             </span>
                           )}
                         </div>
@@ -1146,7 +1147,7 @@ export function BundlingTab({
                         <span className="shrink-0 rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-[#181C24]">
                           {samePrep
                             ? `Prep ~${item.weekdayPrepTarget}/hr`
-                            : `Kerja ${item.weekdayPrepTarget} · Wkn ${item.weekendPrepTarget}`}
+                            : `Sen–Jum ${item.weekdayPrepTarget} · Sab–Min ${item.weekendPrepTarget}`}
                         </span>
                       </div>
                     </button>
@@ -1156,7 +1157,7 @@ export function BundlingTab({
                       <div className="mt-2.5 space-y-2 rounded-xl bg-slate-50/90 p-3 text-xs leading-relaxed text-slate-600">
                         <div className="flex flex-wrap items-center gap-2 text-[11px] tabular-nums">
                           <span className="rounded-md bg-white px-2 py-0.5 font-bold text-brand shadow-sm">
-                            Kelas {item.abcXyzCode}
+                            {getPlainStockProfile(item.abcClass, item.xyzClass)} ({item.abcXyzCode})
                           </span>
                           <span>
                             Omzet:{" "}
