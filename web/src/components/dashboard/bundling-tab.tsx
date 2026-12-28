@@ -6,6 +6,7 @@ import {
   Check,
   ChevronDown,
   Copy,
+  HelpCircle,
   Layers,
   Package,
   ShieldAlert,
@@ -63,11 +64,23 @@ const LIFECYCLE_STYLES: Record<MenuLifecycleAction, string> = {
   kandidat_hapus: "bg-rose-50 text-delta-neg border border-rose-200/80",
 };
 
+const SHORT_LIFECYCLE_LABEL: Record<MenuLifecycleAction, string> = {
+  prioritas_stok: "Stok Penuh",
+  stok_terukur: "Terukur",
+  kurangi_stok: "Kurangi",
+  uji_coba_14_hari: "Uji 14H",
+  kandidat_hapus: "Hapus?",
+};
+
 const INDICATOR_DOT: Record<"sehat" | "perhatian" | "kritis", string> = {
   sehat: "bg-delta-pos",
   perhatian: "bg-amber-500",
   kritis: "bg-delta-neg",
 };
+
+function cleanDisplayCopy(text: string): string {
+  return text.replace(/^Skrip Kasir \([^)]+\):\s*/i, "");
+}
 
 export function BundlingTab({
   summary,
@@ -98,6 +111,7 @@ export function BundlingTab({
     useState<PromoStrategyMode>("all_day_upsell");
   const [channel, setChannel] = useState<PromoChannelFormat>("kasir");
   const [showTheoryDrawer, setShowTheoryDrawer] = useState(false);
+  const [showMarginHelp, setShowMarginHelp] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const [expandedRecId, setExpandedRecId] = useState<string | null>(null);
@@ -204,6 +218,11 @@ export function BundlingTab({
     }
   };
 
+  const jumpToStock = (filter: StockFilter) => {
+    setStockFilter(filter);
+    setSubTab("stock");
+  };
+
   const otherItems = items
     .map((item, idx) => ({ item, idx }))
     .filter(({ idx }) => idx !== safeIndex);
@@ -232,126 +251,168 @@ export function BundlingTab({
 
   const sliderProgress = (discount / 25) * 100;
   const marginSliderProgress = ((grossMarginPct - 25) / (80 - 25)) * 100;
+  const evalCount =
+    report.stockAndMenuPlan.reduceCount + report.stockAndMenuPlan.rescueCount;
 
   const breakEvenBadgeClass = (level: string) => {
     if (level === "aman") return "delta-pill-pos-dark";
     if (level === "waspada")
-      return "inline-flex items-center rounded-full border border-amber-400/40 bg-amber-400/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300 tabular-nums";
+      return "inline-flex items-center rounded-full border border-amber-400/40 bg-amber-400/15 px-2 py-0.5 text-[10px] font-semibold text-amber-300 tabular-nums";
     return "delta-pill-neg-dark";
   };
 
-  return (
-    <div className="space-y-4">
-      {/* Banner Konsultan Ringkas + Kontrol Estimasi Margin Kotor */}
-      <section className="bento-card p-4 md:p-5">
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-center">
-          <div className="lg:col-span-8">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-brand">
-                <Sparkles className="h-3 w-3" />
-                {report.focusLabel}
-              </span>
-              {report.stockAndMenuPlan.pruneCandidates.length > 0 && (
-                <span className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-semibold text-delta-neg tabular-nums">
-                  {report.stockAndMenuPlan.pruneCandidates.length} kandidat
-                  stop/hapus menu
-                </span>
-              )}
-            </div>
-            <p className="mt-2 text-xs leading-relaxed text-slate-600 sm:text-sm">
-              {report.executiveSummary}
-            </p>
-          </div>
+  const breakEvenStatusLabel = (level: string) => {
+    if (level === "aman") return "Aman";
+    if (level === "waspada") return "Waspada";
+    if (level === "berisiko") return "Berat";
+    return "Rugi";
+  };
 
-          <div className="rounded-xl border border-slate-200/80 bg-slate-50/80 p-3 lg:col-span-4">
-            <div className="flex items-center justify-between text-xs">
-              <label
-                htmlFor="gross-margin-slider"
-                className="font-semibold text-[#181C24]"
-              >
-                Estimasi Margin Kotor
-              </label>
-              <span className="font-bold text-brand tabular-nums">
-                {grossMarginPct}%
-              </span>
-            </div>
-            <input
-              id="gross-margin-slider"
-              type="range"
-              min={25}
-              max={80}
-              step={5}
-              value={grossMarginPct}
-              onChange={(e) => onGrossMarginChange(Number(e.target.value))}
-              className="wacalaku-slider mt-2 w-full"
-              style={{
-                background: `linear-gradient(to right, #4F46E5 0%, #4F46E5 ${marginSliderProgress}%, #CBD5E1 ${marginSliderProgress}%, #CBD5E1 100%)`,
-              }}
-            />
-            <p className="mt-1.5 text-[10px] leading-snug text-slate-500">
-              Dipakai menghitung batas <em>Break-Even Volume Lift</em> (HPP asli
-              tidak tercatat di CSV kasir).
-            </p>
+  const shortFocusBadge =
+    report.focusMode === "stabilisasi"
+      ? "Fokus: Stabilisasi"
+      : report.focusMode === "pertumbuhan"
+        ? "Fokus: Naikkan ABV"
+        : "Fokus: Seimbang";
+
+  return (
+    <div className="space-y-3.5 pb-6 md:space-y-4 md:pb-0">
+      {/* Strip Ringkasan Padat (Tanpa Tembok Teks) + Slider Margin 1 Baris */}
+      <section className="bento-card p-3.5 md:p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-brand">
+            <Sparkles className="h-3 w-3" />
+            {shortFocusBadge}
+          </span>
+
+          <div className="flex items-center gap-1.5 text-xs">
+            <span className="text-slate-500">Margin Kotor</span>
+            <span className="font-bold text-brand tabular-nums">
+              {grossMarginPct}%
+            </span>
+            <button
+              type="button"
+              onClick={() => setShowMarginHelp((v) => !v)}
+              aria-label="Penjelasan estimasi margin kotor"
+              className="rounded-md p-0.5 text-slate-400 transition hover:bg-slate-100 hover:text-graphite"
+            >
+              <HelpCircle className="h-3.5 w-3.5" />
+            </button>
           </div>
+        </div>
+
+        <input
+          aria-label="Estimasi Margin Kotor"
+          type="range"
+          min={25}
+          max={80}
+          step={5}
+          value={grossMarginPct}
+          onChange={(e) => onGrossMarginChange(Number(e.target.value))}
+          className="wacalaku-slider mt-2.5 w-full"
+          style={{
+            background: `linear-gradient(to right, #4F46E5 0%, #4F46E5 ${marginSliderProgress}%, #CBD5E1 ${marginSliderProgress}%, #CBD5E1 100%)`,
+          }}
+        />
+
+        {showMarginHelp && (
+          <p className="mt-2 rounded-lg bg-slate-50 px-2.5 py-1.5 text-[11px] leading-snug text-slate-500">
+            HPP bahan tidak tercatat di CSV kasir. Geser estimasi margin untuk
+            menghitung batas aman diskon (<em>Break-Even Volume Lift</em>).
+          </p>
+        )}
+
+        {/* 3 Metrik Cepat yang Bisa Diklik */}
+        <div className="mt-3 grid grid-cols-3 gap-2">
+          <button
+            type="button"
+            onClick={() => jumpToStock("prioritas")}
+            className="rounded-xl border border-slate-200/80 bg-slate-50/70 px-2.5 py-2 text-left transition hover:border-brand/30 hover:bg-brand-soft/30"
+          >
+            <p className="text-[10px] font-medium text-slate-500">Stok Penuh</p>
+            <p className="mt-0.5 text-sm font-bold text-[#181C24] tabular-nums">
+              {report.stockAndMenuPlan.priorityCount} menu
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => jumpToStock("evaluasi")}
+            className="rounded-xl border border-slate-200/80 bg-slate-50/70 px-2.5 py-2 text-left transition hover:border-amber-300 hover:bg-amber-50/50"
+          >
+            <p className="text-[10px] font-medium text-slate-500">Evaluasi</p>
+            <p className="mt-0.5 text-sm font-bold text-amber-700 tabular-nums">
+              {evalCount} menu
+            </p>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => jumpToStock("hapus")}
+            className={cn(
+              "rounded-xl border px-2.5 py-2 text-left transition",
+              report.stockAndMenuPlan.pruneCandidates.length > 0
+                ? "border-rose-200/80 bg-rose-50/60 hover:bg-rose-50"
+                : "border-slate-200/80 bg-slate-50/70 hover:bg-slate-100/70"
+            )}
+          >
+            <p className="text-[10px] font-medium text-slate-500">Hapus?</p>
+            <p
+              className={cn(
+                "mt-0.5 text-sm font-bold tabular-nums",
+                report.stockAndMenuPlan.pruneCandidates.length > 0
+                  ? "text-delta-neg"
+                  : "text-[#181C24]"
+              )}
+            >
+              {report.stockAndMenuPlan.pruneCandidates.length} menu
+            </p>
+          </button>
         </div>
       </section>
 
-      {/* Sub-Navigasi 3 Modul Strategi */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex w-full overflow-x-auto rounded-2xl border border-slate-200/80 bg-white p-1 shadow-sm sm:w-auto">
-          {(
-            [
-              {
-                id: "bundling",
-                label: "Bundling & Promo",
-                icon: Layers,
-              },
-              {
-                id: "growth",
-                label: "Stabilisasi & Tumbuh",
-                icon: TrendingUp,
-              },
-              {
-                id: "stock",
-                label: `Stok ABC-XYZ (${report.stockAndMenuPlan.items.length})`,
-                icon: Package,
-              },
-            ] as const
-          ).map((tab) => {
-            const Icon = tab.icon;
-            const active = subTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setSubTab(tab.id)}
-                className={cn(
-                  "flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-2 text-xs font-semibold transition sm:flex-initial",
-                  active
-                    ? "bg-graphite text-white shadow-sm"
-                    : "text-slate-600 hover:bg-slate-50 hover:text-[#181C24]"
-                )}
-              >
-                <Icon className="h-3.5 w-3.5 shrink-0" />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
+      {/* Sub-Navigasi 3 Kolom Pas 1 Layar HP (Tanpa Scroll Horizontal) */}
+      <div className="grid grid-cols-3 gap-1 rounded-2xl border border-slate-200/80 bg-white p-1 shadow-sm sm:inline-grid sm:w-auto">
+        {(
+          [
+            { id: "bundling", label: "Bundling", icon: Layers },
+            { id: "growth", label: "Tumbuh", icon: TrendingUp },
+            { id: "stock", label: "Stok", icon: Package },
+          ] as const
+        ).map((tab) => {
+          const Icon = tab.icon;
+          const active = subTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setSubTab(tab.id)}
+              className={cn(
+                "flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition sm:px-4",
+                active
+                  ? "bg-graphite text-white shadow-sm"
+                  : "text-slate-600 hover:bg-slate-50 hover:text-[#181C24]"
+              )}
+            >
+              <Icon className="h-3.5 w-3.5 shrink-0" />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
       </div>
 
       {/* ================================================================= */}
-      {/* SUB-TAB 1: BUNDLING, BREAK-EVEN & SALIN PROMO MULTI-STRATEGI      */}
+      {/* SUB-TAB 1: BUNDLING, BREAK-EVEN & SALIN PROMO                     */}
       {/* ================================================================= */}
       {subTab === "bundling" && (
         <div className="space-y-3.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="inline-flex rounded-full border border-slate-200/80 bg-white p-1">
+          <div className="flex items-center justify-between gap-2">
+            <div className="inline-flex rounded-full border border-slate-200/80 bg-white p-0.5">
               <button
                 type="button"
                 onClick={() => setBundleMode("strengthen")}
                 className={cn(
-                  "rounded-full px-3.5 py-1 text-xs font-semibold transition",
+                  "rounded-full px-3 py-1 text-[11px] font-semibold transition sm:text-xs",
                   bundleMode === "strengthen"
                     ? "bg-graphite text-white"
                     : "text-slate-600 hover:text-[#181C24]"
@@ -363,7 +424,7 @@ export function BundlingTab({
                 type="button"
                 onClick={() => setBundleMode("rescue")}
                 className={cn(
-                  "rounded-full px-3.5 py-1 text-xs font-semibold transition",
+                  "rounded-full px-3 py-1 text-[11px] font-semibold transition sm:text-xs",
                   bundleMode === "rescue"
                     ? "bg-graphite text-white"
                     : "text-slate-600 hover:text-[#181C24]"
@@ -374,8 +435,8 @@ export function BundlingTab({
             </div>
 
             {quietWindow && (
-              <span className="rounded-full bg-brand-soft px-3 py-1 text-[11px] font-semibold text-brand tabular-nums">
-                Jendela Sepi: {quietWindow.label}
+              <span className="rounded-full bg-brand-soft px-2.5 py-1 text-[11px] font-semibold text-brand tabular-nums">
+                Sepi {quietWindow.label.replace(/:00/g, "")}
               </span>
             )}
           </div>
@@ -389,18 +450,16 @@ export function BundlingTab({
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-              {/* Simulator Strategi Gelap */}
-              <section className="bento-card-dark flex flex-col justify-between p-4 lg:col-span-6 lg:p-6">
-                <div className="space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5">
-                      <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-brand">
-                        {safeIndex === 0
-                          ? "#1 Prioritas"
-                          : `#${safeIndex + 1} Terpilih`}
+            <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-12 lg:gap-4">
+              {/* Simulator Gelap Ringkas */}
+              <section className="bento-card-dark flex flex-col justify-between p-4 lg:col-span-6 lg:p-5">
+                <div className="space-y-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-1.5">
+                      <span className="shrink-0 rounded-full bg-brand-soft px-2 py-0.5 text-[10px] font-semibold text-brand">
+                        {safeIndex === 0 ? "#1" : `#${safeIndex + 1}`}
                       </span>
-                      <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-semibold text-slate-200 tabular-nums">
+                      <span className="truncate rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-slate-200 tabular-nums">
                         {activeItem.primaryBadge} · {activeItem.secondaryBadge}
                       </span>
                     </div>
@@ -411,9 +470,9 @@ export function BundlingTab({
                       )}
                     >
                       {activePromo.breakEven.requiredVolumeLiftPct === null
-                        ? "Melebihi Margin!"
+                        ? "Rugi!"
                         : activePromo.breakEven.requiredVolumeLiftPct === 0
-                          ? "Margin Utuh 100%"
+                          ? "Margin Utuh"
                           : `Min. +${activePromo.breakEven.requiredVolumeLiftPct}% Vol`}
                     </span>
                   </div>
@@ -422,46 +481,38 @@ export function BundlingTab({
                     {activeItem.itemA} + {activeItem.itemB}
                   </h2>
 
-                  {/* Pilih Strategi Eksekusi (Bukan 1 Template Kaku) */}
-                  <div>
-                    <p className="mb-1.5 text-[11px] font-medium text-slate-400">
-                      Strategi Eksekusi
-                    </p>
-                    <div className="grid grid-cols-2 gap-1.5">
-                      {(
-                        [
-                          { id: "all_day_upsell", label: "Upsell Sepanjang Hari" },
-                          {
-                            id: "off_peak_happy_hour",
-                            label: quietWindow
-                              ? `Jam Santai (${quietWindow.label.replace(/:00/g, "")})`
-                              : "Jam Santai / Sepi",
-                          },
-                          { id: "rescue_addon", label: "Tebus Hemat 14H" },
-                          {
-                            id: "no_discount_highlight",
-                            label: "Tanpa Diskon",
-                          },
-                        ] as const
-                      ).map((opt) => (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          onClick={() => setStrategyMode(opt.id)}
-                          className={cn(
-                            "rounded-xl border px-2.5 py-1.5 text-left text-[11px] font-semibold transition",
-                            strategyMode === opt.id
-                              ? "border-brand-light bg-brand/30 text-white"
-                              : "border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/10"
-                          )}
-                        >
-                          {opt.label}
-                        </button>
-                      ))}
-                    </div>
+                  {/* 4 Opsi Strategi */}
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {(
+                      [
+                        { id: "all_day_upsell", label: "Sepanjang Hari" },
+                        {
+                          id: "off_peak_happy_hour",
+                          label: quietWindow
+                            ? `Jam Santai (${quietWindow.label.replace(/:00/g, "")})`
+                            : "Jam Santai",
+                        },
+                        { id: "rescue_addon", label: "Tebus Hemat 14H" },
+                        { id: "no_discount_highlight", label: "Tanpa Diskon" },
+                      ] as const
+                    ).map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setStrategyMode(opt.id)}
+                        className={cn(
+                          "rounded-xl border px-2.5 py-1.5 text-left text-[11px] font-semibold transition",
+                          strategyMode === opt.id
+                            ? "border-brand-light bg-brand/30 text-white"
+                            : "border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/10"
+                        )}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
                   </div>
 
-                  {/* Slider Diskon + Guardrail Break-Even */}
+                  {/* Slider Diskon Padat */}
                   {strategyMode !== "no_discount_highlight" && (
                     <div>
                       <div className="flex items-center justify-between text-xs">
@@ -469,7 +520,7 @@ export function BundlingTab({
                           htmlFor="active-bundle-slider"
                           className="text-slate-300"
                         >
-                          Potongan Paket
+                          Diskon Paket
                         </label>
                         <span className="font-semibold text-white tabular-nums">
                           {discount}%
@@ -488,24 +539,26 @@ export function BundlingTab({
                           background: `linear-gradient(to right, #4F46E5 0%, #4F46E5 ${sliderProgress}%, rgba(255,255,255,0.16) ${sliderProgress}%, rgba(255,255,255,0.16) 100%)`,
                         }}
                       />
-                      <p className="mt-1.5 text-[11px] leading-relaxed text-slate-300">
-                        {activePromo.breakEven.summary}
+                      <p className="mt-1.5 text-[11px] text-slate-300 tabular-nums">
+                        {activePromo.breakEven.requiredVolumeLiftPct === null
+                          ? `Diskon ${discount}% melampaui margin ${grossMarginPct}% — berisiko rugi.`
+                          : `Balik modal laba: minimal +${activePromo.breakEven.requiredVolumeLiftPct}% volume (margin ${grossMarginPct}%).`}
                       </p>
                     </div>
                   )}
 
-                  {/* Format Salin & Pratinjau Langsung */}
+                  {/* Pratinjau Teks Bersih Tanpa Prefix Kaku */}
                   <div className="rounded-xl border border-white/10 bg-white/[0.05] p-3">
-                    <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-[11px] font-semibold text-slate-300">
-                        Format Teks
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <span className="text-[11px] font-medium text-slate-400">
+                        Teks Siap Pakai
                       </span>
                       <div className="inline-flex rounded-lg bg-black/25 p-0.5">
                         {(
                           [
                             { id: "kasir", label: "Kasir" },
                             { id: "poster", label: "Poster" },
-                            { id: "story", label: "Story WA/IG" },
+                            { id: "story", label: "Story" },
                           ] as const
                         ).map((ch) => (
                           <button
@@ -525,11 +578,11 @@ export function BundlingTab({
                       </div>
                     </div>
                     <p className="whitespace-pre-line text-xs leading-relaxed text-slate-100">
-                      {activePromo.copyText}
+                      {cleanDisplayCopy(activePromo.copyText)}
                     </p>
                   </div>
 
-                  {/* Progressive Disclosure: Alasan Teori & Risiko */}
+                  {/* Accordion 1 Baris: Alasan Teori & Risiko */}
                   <div className="rounded-xl border border-white/10 bg-white/[0.03]">
                     <button
                       type="button"
@@ -539,8 +592,7 @@ export function BundlingTab({
                       <span className="flex items-center gap-1.5">
                         <ShieldAlert className="h-3.5 w-3.5 text-amber-300" />
                         <span>
-                          Teori ({activePromo.theoryLabel.split("(")[0].trim()})
-                          &amp; {activePromo.risks.length} Risiko
+                          Alasan Teori &amp; {activePromo.risks.length} Risiko
                         </span>
                       </span>
                       <ChevronDown
@@ -568,7 +620,7 @@ export function BundlingTab({
                   </div>
                 </div>
 
-                <div className="mt-5 flex items-end justify-between gap-3 border-t border-white/10 pt-4">
+                <div className="mt-4 flex items-end justify-between gap-3 border-t border-white/10 pt-3.5">
                   <div>
                     {effectiveDiscount > 0 && (
                       <p className="text-xs text-slate-400 line-through tabular-nums">
@@ -590,7 +642,7 @@ export function BundlingTab({
                     onClick={() =>
                       void handleCopyText(
                         activeItem.id,
-                        activePromo.copyText,
+                        cleanDisplayCopy(activePromo.copyText),
                         activePromo.headline
                       )
                     }
@@ -616,8 +668,8 @@ export function BundlingTab({
                 </div>
               </section>
 
-              {/* Kolom Kanan: Pasangan Lainnya + Tabel Break-Even Ringkas */}
-              <div className="space-y-4 lg:col-span-6">
+              {/* Kolom Kanan: Pasangan Lainnya + Batas Diskon Aman */}
+              <div className="space-y-3.5 lg:col-span-6">
                 {otherItems.length > 0 && (
                   <section className="bento-card p-4 lg:p-5">
                     <h3 className="text-sm font-semibold text-[#181C24]">
@@ -649,16 +701,53 @@ export function BundlingTab({
                 )}
 
                 <section className="bento-card p-4 lg:p-5">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <h3 className="text-sm font-semibold text-[#181C24]">
-                      Tabel Guardrail Break-Even (Margin {grossMarginPct}%)
+                      Batas Diskon Aman
                     </h3>
+                    <span className="text-[11px] font-semibold text-brand tabular-nums">
+                      Margin {grossMarginPct}%
+                    </span>
                   </div>
-                  <p className="mt-1 text-[11px] text-slate-500">
-                    Kenaikan volume minimal agar total laba kotor tidak turun
-                    saat memberi diskon:
+                  <p className="mt-0.5 text-[11px] text-slate-500">
+                    Kenaikan volume minimal agar laba kotor tidak turun.
                   </p>
-                  <div className="mt-3 grid grid-cols-5 gap-1.5 text-center tabular-nums">
+
+                  {/* Mobile: Daftar Horizontal Rapi (Anti Meluber) */}
+                  <div className="mt-3 divide-y divide-slate-200/70 sm:hidden">
+                    {report.breakEvenTable.map((row) => (
+                      <div
+                        key={row.discountPct}
+                        className="flex items-center justify-between py-2 text-xs tabular-nums"
+                      >
+                        <span className="font-medium text-slate-600">
+                          Diskon {row.discountPct}%
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold text-[#181C24]">
+                            {row.requiredVolumeLiftPct === null
+                              ? "Rugi"
+                              : `Min. +${row.requiredVolumeLiftPct}% vol`}
+                          </span>
+                          <span
+                            className={cn(
+                              "rounded-full px-2 py-0.5 text-[10px] font-semibold",
+                              row.riskLevel === "aman"
+                                ? "bg-emerald-50 text-delta-pos"
+                                : row.riskLevel === "waspada"
+                                  ? "bg-amber-50 text-amber-700"
+                                  : "bg-rose-50 text-delta-neg"
+                            )}
+                          >
+                            {breakEvenStatusLabel(row.riskLevel)}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* Tablet/Desktop: Grid 5 Kolom */}
+                  <div className="mt-3 hidden grid-cols-5 gap-2 text-center tabular-nums sm:grid">
                     {report.breakEvenTable.map((row) => (
                       <div
                         key={row.discountPct}
@@ -699,16 +788,16 @@ export function BundlingTab({
       )}
 
       {/* ================================================================= */}
-      {/* SUB-TAB 2: STABILISASI & PERTUMBUHAN (NON-DISKON & AKTIVASI)      */}
+      {/* SUB-TAB 2: STABILISASI & PERTUMBUHAN (RINGKAS & SCANNABLE)        */}
       {/* ================================================================= */}
       {subTab === "growth" && (
-        <div className="space-y-4">
-          {/* 5 Indikator Kesehatan Otomatis */}
-          <section className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="space-y-3.5">
+          {/* 5 Indikator Kesehatan Ringkas */}
+          <section className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
             {report.indicators.map((ind) => (
-              <div key={ind.id} className="bento-card p-3.5">
-                <div className="flex items-center justify-between gap-1.5">
-                  <span className="text-[11px] font-medium text-slate-500">
+              <div key={ind.id} className="bento-card p-3">
+                <div className="flex items-center justify-between gap-1">
+                  <span className="truncate text-[11px] font-medium text-slate-500">
                     {ind.label}
                   </span>
                   <span
@@ -719,91 +808,71 @@ export function BundlingTab({
                     title={ind.status}
                   />
                 </div>
-                <p className="mt-1.5 text-sm font-bold text-[#181C24] tabular-nums">
+                <p className="mt-1 text-sm font-bold text-[#181C24] tabular-nums">
                   {ind.valueText}
-                </p>
-                <p className="mt-1 text-[11px] leading-snug text-slate-500">
-                  {ind.insight}
                 </p>
               </div>
             ))}
           </section>
 
-          {/* Kartu Rekomendasi Konsultan (Progressive Disclosure) */}
-          <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
+          {/* Kartu Rekomendasi Konsultan Ringkas (Alasan & Langkah di Accordion) */}
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
             {report.recommendations.map((rec) => {
               const isOpen = expandedRecId === rec.id;
               return (
                 <article
                   key={rec.id}
-                  className="bento-card flex flex-col justify-between p-4 md:p-5"
+                  className="bento-card flex flex-col justify-between p-4"
                 >
                   <div>
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span
-                          className={cn(
-                            "rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
-                            rec.category === "stabilisasi"
-                              ? "bg-indigo-50 text-indigo-700 border border-indigo-200/70"
-                              : rec.category === "pertumbuhan"
-                                ? "bg-emerald-50 text-delta-pos border border-emerald-200/70"
-                                : "bg-slate-100 text-graphite border border-slate-200"
-                          )}
-                        >
-                          {rec.category}
-                        </span>
-                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600">
-                          {rec.theoryName}
-                        </span>
-                      </div>
-
-                      {rec.priority === "tinggi" && (
-                        <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[10px] font-semibold text-brand">
-                          Prioritas
-                        </span>
-                      )}
+                    <div className="flex flex-wrap items-center justify-between gap-1.5">
+                      <span
+                        className={cn(
+                          "rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
+                          rec.category === "stabilisasi"
+                            ? "border border-indigo-200/70 bg-indigo-50 text-indigo-700"
+                            : rec.category === "pertumbuhan"
+                              ? "border border-emerald-200/70 bg-emerald-50 text-delta-pos"
+                              : "border border-slate-200 bg-slate-100 text-graphite"
+                        )}
+                      >
+                        {rec.category}
+                      </span>
+                      <span className="text-[10px] font-medium text-slate-400">
+                        {rec.theoryName.split("(")[0].trim()}
+                      </span>
                     </div>
 
-                    <h3 className="mt-2.5 text-sm font-bold text-[#181C24] md:text-base">
+                    <h3 className="mt-2 text-sm font-bold text-[#181C24]">
                       {rec.title}
                     </h3>
-                    <p className="mt-1 text-xs font-medium text-slate-700">
-                      {rec.dataEvidence}
-                    </p>
-                    <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
-                      {rec.rationale}
-                    </p>
 
-                    {rec.simulatedMetric && (
-                      <div className="mt-3 flex items-center justify-between rounded-xl border border-brand/20 bg-brand-soft/60 px-3 py-2">
-                        <div>
-                          <p className="text-[10px] font-semibold text-brand">
-                            {rec.simulatedMetric.label}
-                          </p>
-                          <p className="text-[11px] text-slate-600">
-                            {rec.simulatedMetric.note}
-                          </p>
-                        </div>
-                        <span className="text-sm font-bold text-[#181C24] tabular-nums">
+                    {rec.simulatedMetric ? (
+                      <div className="mt-2.5 flex items-center justify-between rounded-xl border border-brand/20 bg-brand-soft/50 px-3 py-2">
+                        <span className="text-[11px] font-medium text-brand">
+                          {rec.simulatedMetric.label}
+                        </span>
+                        <span className="text-xs font-bold text-[#181C24] tabular-nums sm:text-sm">
                           {rec.simulatedMetric.value}
                         </span>
                       </div>
+                    ) : (
+                      <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
+                        {rec.dataEvidence}
+                      </p>
                     )}
                   </div>
 
-                  <div className="mt-3.5 border-t border-slate-200/70 pt-2.5">
+                  <div className="mt-3 border-t border-slate-200/70 pt-2.5">
                     <button
                       type="button"
-                      onClick={() =>
-                        setExpandedRecId(isOpen ? null : rec.id)
-                      }
+                      onClick={() => setExpandedRecId(isOpen ? null : rec.id)}
                       className="flex w-full items-center justify-between text-xs font-semibold text-brand hover:text-brand-hover"
                     >
                       <span>
                         {isOpen
-                          ? "Tutup panduan & risiko"
-                          : `Lihat langkah eksekusi & ${rec.risks.length} risiko`}
+                          ? "Tutup detail"
+                          : `Langkah eksekusi & ${rec.risks.length} risiko`}
                       </span>
                       <ChevronDown
                         className={cn(
@@ -814,7 +883,12 @@ export function BundlingTab({
                     </button>
 
                     {isOpen && (
-                      <div className="mt-3 space-y-3 text-xs leading-relaxed">
+                      <div className="mt-2.5 space-y-2.5 text-xs leading-relaxed">
+                        <p className="text-slate-600">
+                          <strong className="text-[#181C24]">Alasan:</strong>{" "}
+                          {rec.rationale}
+                        </p>
+
                         <div>
                           <p className="font-semibold text-[#181C24]">
                             Cara Menerapkan
@@ -826,23 +900,24 @@ export function BundlingTab({
                           </ol>
                         </div>
 
-                        {rec.flexibleMoments && rec.flexibleMoments.length > 0 && (
-                          <div className="rounded-xl bg-slate-50 p-2.5">
-                            <p className="font-semibold text-[#181C24]">
-                              Contoh Momen Fleksibel (Sesuaikan Lokasi &amp; Kalender)
-                            </p>
-                            <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[11px] text-slate-600">
-                              {rec.flexibleMoments.map((m, i) => (
-                                <li key={i}>{m}</li>
-                              ))}
-                            </ul>
-                          </div>
-                        )}
+                        {rec.flexibleMoments &&
+                          rec.flexibleMoments.length > 0 && (
+                            <div className="rounded-xl bg-slate-50 p-2.5">
+                              <p className="font-semibold text-[#181C24]">
+                                Contoh Momen (Sesuaikan Lokasi)
+                              </p>
+                              <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[11px] text-slate-600">
+                                {rec.flexibleMoments.map((m, i) => (
+                                  <li key={i}>{m}</li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
 
                         <div className="rounded-xl border border-amber-200/80 bg-amber-50/70 p-2.5">
                           <p className="flex items-center gap-1 font-semibold text-amber-900">
                             <AlertTriangle className="h-3.5 w-3.5" />
-                            <span>Risiko yang Perlu Diperhatikan</span>
+                            <span>Risiko</span>
                           </p>
                           <ul className="mt-1 list-disc space-y-1 pl-4 text-[11px] text-amber-900/90">
                             {rec.risks.map((risk, i) => (
@@ -861,166 +936,91 @@ export function BundlingTab({
       )}
 
       {/* ================================================================= */}
-      {/* SUB-TAB 3: PANDUAN STOK ABC-XYZ & EVALUASI HAPUS MENU             */}
+      {/* SUB-TAB 3: STOK ABC-XYZ & EVALUASI MENU (BERSIH 2 BARIS DI HP)    */}
       {/* ================================================================= */}
       {subTab === "stock" && (
-        <div className="space-y-4">
-          {/* Ringkasan Kelompok Stok */}
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-            <div className="bento-card p-3.5">
-              <p className="text-[11px] text-slate-500">Prioritas Stok Penuh</p>
-              <p className="mt-1 text-lg font-bold text-brand tabular-nums">
-                {report.stockAndMenuPlan.priorityCount} menu
-              </p>
-              <p className="text-[10px] text-slate-400">
-                Kelas A · jaga buffer
+        <section className="bento-card p-4 md:p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div>
+              <h3 className="text-sm font-semibold text-[#181C24] md:text-base">
+                Target Prep &amp; Siklus Menu
+              </h3>
+              <p className="mt-0.5 text-[11px] text-slate-500">
+                Ketuk menu untuk melihat alasan stok &amp; risikonya.
               </p>
             </div>
-            <div className="bento-card p-3.5">
-              <p className="text-[11px] text-slate-500">Stok Terukur</p>
-              <p className="mt-1 text-lg font-bold text-[#181C24] tabular-nums">
-                {report.stockAndMenuPlan.measuredCount} menu
-              </p>
-              <p className="text-[10px] text-slate-400">
-                Kelas B · beda weekday/end
-              </p>
-            </div>
-            <div className="bento-card p-3.5">
-              <p className="text-[11px] text-slate-500">Kurangi / Uji 14H</p>
-              <p className="mt-1 text-lg font-bold text-amber-700 tabular-nums">
-                {report.stockAndMenuPlan.reduceCount +
-                  report.stockAndMenuPlan.rescueCount}{" "}
-                menu
-              </p>
-              <p className="text-[10px] text-slate-400">
-                Prep minimal / MTO
-              </p>
-            </div>
-            <div className="bento-card border-rose-200/80 p-3.5">
-              <p className="text-[11px] text-slate-500">
-                Kandidat Stop / Hapus
-              </p>
-              <p className="mt-1 text-lg font-bold text-delta-neg tabular-nums">
-                {report.stockAndMenuPlan.pruneCandidates.length} menu
-              </p>
-              <p className="text-[10px] text-slate-400">
-                Lambat &amp; tidak berkembang
-              </p>
+
+            <div className="flex flex-wrap gap-1.5">
+              {(
+                [
+                  { id: "semua", label: "Semua" },
+                  { id: "prioritas", label: "Prioritas" },
+                  { id: "evaluasi", label: "Evaluasi" },
+                  {
+                    id: "hapus",
+                    label: `Hapus (${report.stockAndMenuPlan.pruneCandidates.length})`,
+                  },
+                ] as const
+              ).map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setStockFilter(f.id)}
+                  className={cn(
+                    "rounded-full px-2.5 py-1 text-[11px] font-semibold transition",
+                    stockFilter === f.id
+                      ? "bg-graphite text-white"
+                      : "border border-slate-200/80 bg-white text-slate-600 hover:bg-slate-50"
+                  )}
+                >
+                  {f.label}
+                </button>
+              ))}
             </div>
           </div>
 
-          {/* Filter & Daftar Menu ABC-XYZ */}
-          <section className="bento-card p-4 md:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-2.5">
-              <div>
-                <h3 className="text-sm font-semibold text-[#181C24] md:text-base">
-                  Alokasi Prep Harian (ABC-XYZ) &amp; Siklus Menu
-                </h3>
-                <p className="mt-0.5 text-[11px] text-slate-500">
-                  Target prep porsi/hari dibedakan antara hari kerja vs akhir
-                  pekan. Klik baris menu untuk lihat alasan &amp; risikonya.
-                </p>
-              </div>
+          {filteredStockItems.length === 0 ? (
+            <p className="mt-4 rounded-xl bg-slate-50 px-4 py-6 text-center text-xs text-slate-500">
+              Tidak ada menu pada kategori filter ini.
+            </p>
+          ) : (
+            <div className="mt-3 divide-y divide-slate-200/70">
+              {filteredStockItems.map((item) => {
+                const isOpen = expandedMenu === item.menuName;
+                const samePrep =
+                  item.weekdayPrepTarget === item.weekendPrepTarget;
 
-              <div className="flex flex-wrap gap-1.5">
-                {(
-                  [
-                    { id: "semua", label: "Semua" },
-                    { id: "prioritas", label: "Prioritas & Terukur" },
-                    { id: "evaluasi", label: "Kurangi / Uji 14H" },
-                    {
-                      id: "hapus",
-                      label: `Kandidat Hapus (${report.stockAndMenuPlan.pruneCandidates.length})`,
-                    },
-                  ] as const
-                ).map((f) => (
-                  <button
-                    key={f.id}
-                    type="button"
-                    onClick={() => setStockFilter(f.id)}
-                    className={cn(
-                      "rounded-full px-2.5 py-1 text-[11px] font-semibold transition",
-                      stockFilter === f.id
-                        ? "bg-graphite text-white"
-                        : "border border-slate-200/80 bg-white text-slate-600 hover:bg-slate-50"
-                    )}
-                  >
-                    {f.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {filteredStockItems.length === 0 ? (
-              <p className="mt-4 rounded-xl bg-slate-50 px-4 py-6 text-center text-xs text-slate-500">
-                Tidak ada menu pada kategori filter ini.
-              </p>
-            ) : (
-              <div className="mt-4 divide-y divide-slate-200/70">
-                {filteredStockItems.map((item) => {
-                  const isOpen = expandedMenu === item.menuName;
-                  return (
-                    <div key={item.menuName} className="py-3">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setExpandedMenu(isOpen ? null : item.menuName)
-                        }
-                        className="flex w-full flex-wrap items-center justify-between gap-3 text-left"
-                      >
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="truncate text-xs font-bold text-[#181C24] sm:text-sm">
-                              {item.menuName}
+                return (
+                  <div key={item.menuName} className="py-3">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setExpandedMenu(isOpen ? null : item.menuName)
+                      }
+                      className="block w-full text-left"
+                    >
+                      {/* Baris 1: Nama Menu Utuh + Badge Status + Chevron */}
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex min-w-0 items-center gap-1.5">
+                          <span className="truncate text-sm font-bold text-[#181C24]">
+                            {item.menuName}
+                          </span>
+                          {item.hasHaloSignal && (
+                            <span className="shrink-0 rounded-full border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[9px] font-semibold text-amber-800">
+                              Halo
                             </span>
-                            <span className="rounded-md bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 tabular-nums">
-                              {item.abcXyzCode}
-                            </span>
-                            {item.hasHaloSignal && (
-                              <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
-                                Sinyal Halo Effect
-                              </span>
-                            )}
-                          </div>
-                          <p className="mt-0.5 text-[11px] text-slate-500 tabular-nums">
-                            {item.category} · {item.revenueSharePct}% omzet (
-                            {formatShortRupiah(item.totalRevenue)}) · Tren{" "}
-                            <span
-                              className={cn(
-                                "font-semibold",
-                                item.trendPct > 0
-                                  ? "text-delta-pos"
-                                  : item.trendPct < 0
-                                    ? "text-delta-neg"
-                                    : "text-slate-500"
-                              )}
-                            >
-                              {item.trendPct > 0 ? "+" : ""}
-                              {item.trendPct}%
-                            </span>
-                          </p>
+                          )}
                         </div>
 
-                        <div className="flex items-center gap-2.5 sm:gap-4">
-                          <div className="text-right tabular-nums">
-                            <p className="text-[10px] text-slate-400">
-                              Prep Kerja / Akhir Pekan
-                            </p>
-                            <p className="text-xs font-bold text-[#181C24]">
-                              {item.weekdayPrepTarget} /{" "}
-                              {item.weekendPrepTarget} porsi
-                            </p>
-                          </div>
-
+                        <div className="flex shrink-0 items-center gap-1.5">
                           <span
                             className={cn(
-                              "inline-flex rounded-full px-2.5 py-0.5 text-[10px] font-semibold",
+                              "inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold",
                               LIFECYCLE_STYLES[item.lifecycleAction]
                             )}
                           >
-                            {item.actionLabel}
+                            {SHORT_LIFECYCLE_LABEL[item.lifecycleAction]}
                           </span>
-
                           <ChevronDown
                             className={cn(
                               "h-4 w-4 text-slate-400 transition-transform",
@@ -1028,35 +1028,80 @@ export function BundlingTab({
                             )}
                           />
                         </div>
-                      </button>
+                      </div>
 
-                      {isOpen && (
-                        <div className="mt-2.5 space-y-2 rounded-xl bg-slate-50/90 p-3 text-xs leading-relaxed text-slate-600">
-                          <p>
-                            <strong className="text-[#181C24]">
-                              Alasan &amp; Rekomendasi:
-                            </strong>{" "}
-                            {item.reason}
-                          </p>
-                          <div className="rounded-lg border border-amber-200/80 bg-amber-50/70 p-2.5 text-[11px] text-amber-900">
-                            <p className="font-semibold">
-                              Hal yang Perlu Dicek Sebelum Eksekusi:
-                            </p>
-                            <ul className="mt-1 list-disc space-y-0.5 pl-4">
-                              {item.risks.map((r, idx) => (
-                                <li key={idx}>{r}</li>
-                              ))}
-                            </ul>
-                          </div>
+                      {/* Baris 2: Meta Ringkas + Target Prep Harian */}
+                      <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px] tabular-nums">
+                        <div className="flex min-w-0 items-center gap-1.5 text-slate-500">
+                          <span className="truncate">{item.category}</span>
+                          <span>·</span>
+                          <span>{item.revenueSharePct.toFixed(1)}% omzet</span>
+                          {item.trendPct !== 0 && (
+                            <>
+                              <span>·</span>
+                              <span
+                                className={cn(
+                                  "font-semibold",
+                                  item.trendPct > 0
+                                    ? "text-delta-pos"
+                                    : "text-delta-neg"
+                                )}
+                              >
+                                {item.trendPct > 0 ? "+" : ""}
+                                {item.trendPct}%
+                              </span>
+                            </>
+                          )}
                         </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </section>
-        </div>
+
+                        <span className="shrink-0 rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-[#181C24]">
+                          {samePrep
+                            ? `Prep ~${item.weekdayPrepTarget}/hr`
+                            : `Kerja ${item.weekdayPrepTarget} · Wkn ${item.weekendPrepTarget}`}
+                        </span>
+                      </div>
+                    </button>
+
+                    {/* Laci Detail (Teori ABC-XYZ, Alasan & Risiko) */}
+                    {isOpen && (
+                      <div className="mt-2.5 space-y-2 rounded-xl bg-slate-50/90 p-3 text-xs leading-relaxed text-slate-600">
+                        <div className="flex flex-wrap items-center gap-2 text-[11px] tabular-nums">
+                          <span className="rounded-md bg-white px-2 py-0.5 font-bold text-brand shadow-sm">
+                            Kelas {item.abcXyzCode}
+                          </span>
+                          <span>
+                            Omzet:{" "}
+                            <strong className="text-[#181C24]">
+                              {formatShortRupiah(item.totalRevenue)}
+                            </strong>
+                          </span>
+                          <span>·</span>
+                          <span>
+                            Rata-rata{" "}
+                            <strong className="text-[#181C24]">
+                              {formatNumberId(item.avgDailyQty, 1)} porsi/hari
+                            </strong>
+                          </span>
+                        </div>
+
+                        <p>{item.reason}</p>
+
+                        <div className="rounded-lg border border-amber-200/80 bg-amber-50/70 p-2.5 text-[11px] text-amber-900">
+                          <p className="font-semibold">Perlu Dicek:</p>
+                          <ul className="mt-1 list-disc space-y-0.5 pl-4">
+                            {item.risks.map((r, idx) => (
+                              <li key={idx}>{r}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
       )}
     </div>
   );
