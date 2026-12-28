@@ -11,24 +11,31 @@ function lerp(a: number, b: number, t: number): number {
   return a + (b - a) * t;
 }
 
-function getStrandColor(u: number, alpha: number): string {
-  // Kiri: abu gelap (#18181B) -> Tengah: slate-ungu -> Kanan: ungu elektrik (#7C3AED)
+function getStrandColor(u: number, density: number): string {
+  // Kiri (~30%): abu gelap tajam (#1A1B20) -> Tengah: ungu-slate -> Kanan: ungu elektrik (#7C3AED)
   let r: number;
   let g: number;
   let b: number;
 
-  if (u < 0.35) {
-    const k = u / 0.35;
-    r = Math.round(lerp(24, 72, k));
-    g = Math.round(lerp(24, 62, k));
-    b = Math.round(lerp(27, 118, k));
+  if (u < 0.28) {
+    const k = u / 0.28;
+    r = Math.round(lerp(24, 58, k));
+    g = Math.round(lerp(25, 50, k));
+    b = Math.round(lerp(30, 88, k));
+  } else if (u < 0.56) {
+    const k = (u - 0.28) / 0.28;
+    r = Math.round(lerp(58, 118, k));
+    g = Math.round(lerp(50, 62, k));
+    b = Math.round(lerp(88, 224, k));
   } else {
-    const k = (u - 0.35) / 0.65;
-    r = Math.round(lerp(72, 132, k));
-    g = Math.round(lerp(62, 74, k));
-    b = Math.round(lerp(118, 240, k));
+    const k = (u - 0.56) / 0.44;
+    r = Math.round(lerp(118, 138, k));
+    g = Math.round(lerp(62, 86, k));
+    b = Math.round(lerp(224, 242, k));
   }
 
+  // Sedikit lebih tegas saat garis merapat di area lipatan (optical moiré)
+  const alpha = Math.min(0.88, 0.52 + density * 0.28);
   return `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(3)})`;
 }
 
@@ -58,62 +65,41 @@ export function ParametricWave({
     let startTime = performance.now();
     let lastDraw = 0;
 
-    const pointer = {
-      x: 0,
-      y: 0,
-      targetX: 0,
-      targetY: 0,
-      active: false,
-      strength: 0,
-    };
-
     const drawFrame = (now: number) => {
       if (width < 2 || height < 2) return;
 
-      const t = prefersReducedMotion ? 0 : (now - startTime) * 0.00035;
-
-      if (isFinePointer) {
-        const targetStrength = pointer.active ? 1 : 0;
-        pointer.strength += (targetStrength - pointer.strength) * 0.08;
-        pointer.x += (pointer.targetX - pointer.x) * 0.1;
-        pointer.y += (pointer.targetY - pointer.y) * 0.1;
-      }
+      // Aliran vertikal pelan (atas-bawah), tidak berputar
+      const flow = prefersReducedMotion ? 0 : (now - startTime) * 0.00022;
+      const breathe = prefersReducedMotion ? 0 : Math.sin(flow * 1.4) * 0.018;
 
       ctx.clearRect(0, 0, width, height);
 
-      // Pendaran ungu super halus di titik lipatan tengah
-      const glowX = width * 0.56;
-      const glowY = height * 0.48;
-      const glowRadius = Math.max(width * 0.78, 110);
-      const radial = ctx.createRadialGradient(
-        glowX,
-        glowY,
-        0,
-        glowX,
-        glowY,
-        glowRadius
-      );
-      radial.addColorStop(0, "rgba(124, 58, 237, 0.10)");
-      radial.addColorStop(0.55, "rgba(124, 58, 237, 0.03)");
+      // Pendaran ungu sangat tipis di lipatan tengah
+      const glowX = width * 0.62;
+      const glowY = height * (0.48 + Math.sin(flow) * 0.03);
+      const glowR = Math.max(width * 0.62, 80);
+      const radial = ctx.createRadialGradient(glowX, glowY, 0, glowX, glowY, glowR);
+      radial.addColorStop(0, "rgba(124, 58, 237, 0.08)");
+      radial.addColorStop(0.55, "rgba(124, 58, 237, 0.02)");
       radial.addColorStop(1, "rgba(124, 58, 237, 0)");
       ctx.fillStyle = radial;
       ctx.fillRect(0, 0, width, height);
 
-      const steps = 48;
-      const bleed = 20;
+      const steps = 60;
+      const bleed = 18;
       const totalH = height + bleed * 2;
-      const centerX = width * 0.52;
 
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
-      ctx.lineWidth = width < 200 ? 0.7 : 0.82;
+      ctx.lineWidth = width < 220 ? 0.72 : 0.85;
 
       for (let i = 0; i < lineCount; i++) {
         const u = lineCount === 1 ? 0.5 : i / (lineCount - 1);
-        const centeredU = u - 0.5;
-        const alpha = 0.34 + 0.38 * Math.sin(u * Math.PI);
+        const edgeFade = Math.sin(Math.PI * u);
 
-        ctx.strokeStyle = getStrandColor(u, alpha);
+        // Kepadatan rata-rata untuk ketajaman warna garis
+        const densityApprox = Math.sin(Math.PI * u) * 0.65;
+        ctx.strokeStyle = getStrandColor(u, densityApprox);
         ctx.beginPath();
 
         for (let s = 0; s <= steps; s++) {
@@ -121,44 +107,40 @@ export function ParametricWave({
           const y = -bleed + frac * totalH;
           const v = y / height;
 
-          // Lengkungan S-curve besar yang mengalir lega dari atas ke bawah
-          const spine =
-            Math.sin(v * Math.PI * 1.95 - 0.35 + t * 0.8) * (width * 0.17) +
-            Math.cos(v * Math.PI * 1.05 + t * 0.4) * (width * 0.06);
+          // 1. Batas kiri (abu gelap) & kanan (ungu) mengalir vertikal, utuh di dalam kolom
+          const leftNorm =
+            0.185 -
+            0.085 * Math.sin(v * Math.PI * 2.35 - 0.15 - flow * 0.9) -
+            0.045 * Math.cos(v * Math.PI * 1.15 - 1.55) +
+            breathe;
 
-          // Lipatan moiré organik di area tengah & bawah
-          const pinchMid = Math.exp(-Math.pow((v - 0.48) / 0.24, 2));
-          const pinchLow = Math.exp(-Math.pow((v - 0.78) / 0.2, 2));
+          const rightNorm =
+            0.885 +
+            0.055 * Math.sin(v * Math.PI * 2.55 - 0.95 - flow * 0.85) -
+            0.03 * Math.cos(v * Math.PI * 1.25 - 0.4) -
+            breathe * 0.6;
 
-          // Lebar pita dibuat lebih penuh agar mengisi ruang kanan dengan lega
-          const spread =
-            width *
-            0.9 *
-            (0.84 +
-              0.16 * Math.sin(v * Math.PI * 2.1 + 0.5 + t * 0.35) -
-              0.24 * pinchMid * Math.sin(u * Math.PI));
+          // 2. Lipatan 3D paralel (monotone warp -> garis merapat & meregang, TIDAK saling silang)
+          const ridge1Center =
+            0.52 + 0.25 * Math.sin(v * Math.PI * 2.05 - 0.85 - flow * 1.1);
+          const d1 = u - ridge1Center;
+          const warp1 = -0.56 * d1 * Math.exp(-(d1 * d1) / (2 * 0.175 * 0.175));
 
-          const fold =
-            Math.sin(u * Math.PI * 1.45 - 0.4 + v * 2.2 + t * 0.6) *
-              (width * 0.16) *
-              pinchMid +
-            Math.cos(u * Math.PI * 1.2 + v * 2.4 - t * 0.45) *
-              (width * 0.085) *
-              pinchLow;
+          const ridge2Center =
+            0.46 - 0.22 * Math.cos(v * Math.PI * 1.65 + 0.4 - flow * 0.75);
+          const d2 = u - ridge2Center;
+          const warp2 = -0.26 * d2 * Math.exp(-(d2 * d2) / (2 * 0.22 * 0.22));
 
-          const ripple =
-            Math.sin(v * Math.PI * 2.8 + u * 2.1 + t * 0.85) * (width * 0.06);
+          // Alunan vertikal halus mengikuti lekuk permukaan
+          const surfaceLift =
+            0.022 * Math.sin(v * Math.PI * 3.1 - flow * 1.2 + u * 1.6) * edgeFade;
 
-          let x = centerX + spine + centeredU * spread + fold + ripple;
+          const uWarped = Math.max(
+            0,
+            Math.min(1, u + (warp1 + warp2) * edgeFade + surfaceLift)
+          );
 
-          if (isFinePointer && pointer.strength > 0.005) {
-            const dx = x - pointer.x;
-            const dy = y - pointer.y;
-            const distSq = dx * dx + dy * dy;
-            const radius = Math.max(width * 0.75, 130);
-            const influence = Math.exp(-distSq / (radius * radius));
-            x += (dx >= 0 ? 1 : -1) * influence * 12 * pointer.strength;
-          }
+          const x = width * (leftNorm + uWarped * (rightNorm - leftNorm));
 
           if (s === 0) {
             ctx.moveTo(x, y);
@@ -172,8 +154,7 @@ export function ParametricWave({
     };
 
     const tick = (now: number) => {
-      // Batasi ke ~30fps agar main thread tetap ringan (bebas INP lag)
-      if (now - lastDraw >= 32) {
+      if (!document.hidden && now - lastDraw >= 34) {
         lastDraw = now;
         drawFrame(now);
       }
@@ -197,8 +178,7 @@ export function ParametricWave({
         return;
       }
 
-      const maxDpr = isFinePointer ? 2 : 1.5;
-      const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
+      const dpr = Math.min(window.devicePixelRatio || 1, isFinePointer ? 2 : 1.75);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       canvas.style.width = `${width}px`;
@@ -218,33 +198,8 @@ export function ParametricWave({
     observer.observe(container);
     syncSize();
 
-    const handlePointerMove = (e: PointerEvent) => {
-      if (!isFinePointer) return;
-      const rect = container.getBoundingClientRect();
-      pointer.targetX = e.clientX - rect.left;
-      pointer.targetY = e.clientY - rect.top;
-      pointer.active = true;
-    };
-
-    const handlePointerLeave = () => {
-      pointer.active = false;
-    };
-
-    if (isFinePointer) {
-      container.addEventListener("pointermove", handlePointerMove, {
-        passive: true,
-      });
-      container.addEventListener("pointerleave", handlePointerLeave, {
-        passive: true,
-      });
-    }
-
     return () => {
       observer.disconnect();
-      if (isFinePointer) {
-        container.removeEventListener("pointermove", handlePointerMove);
-        container.removeEventListener("pointerleave", handlePointerLeave);
-      }
       if (rafId !== null) {
         window.cancelAnimationFrame(rafId);
       }
@@ -255,7 +210,7 @@ export function ParametricWave({
     <div
       ref={containerRef}
       aria-hidden="true"
-      className={`relative h-full w-full overflow-hidden ${className}`}
+      className={`pointer-events-none relative h-full w-full overflow-hidden ${className}`}
     >
       <canvas ref={canvasRef} className="block h-full w-full" />
     </div>

@@ -252,83 +252,85 @@ export default function HomePage() {
       />
 
       {/* =================================================================
-          DESKTOP LAYOUT (>= 1024px) — Left Rail + Vertical Pillar + Canvas
+          DESKTOP LAYOUT (>= 900px) — Left Rail + Vertical Pillar + Canvas
          ================================================================= */}
-      <div className="hidden min-[900px]:grid min-[900px]:h-[100dvh] min-[900px]:min-h-[600px] min-[900px]:grid-cols-[170px_minmax(260px,32%)_1fr] xl:grid-cols-[215px_minmax(320px,32%)_1fr]">
+      <div className="hidden min-[900px]:grid min-[900px]:h-[100dvh] min-[900px]:min-h-[580px] min-[900px]:grid-cols-[18.5%_31.5%_50%]">
         {/* Col 1: Left Navigation Rail */}
-        <aside className="flex flex-col justify-between border-r border-[#E4E4E7] px-7 py-8 xl:px-9 xl:py-9">
+        <aside className="flex flex-col justify-between border-r border-[#E4E4E7] px-7 py-8 xl:px-10 xl:py-9">
           <Link
             href="/"
             className="inline-flex items-center gap-2.5 text-[#141519] transition hover:opacity-80"
           >
             <WacaLakuMark className="h-[18px] w-[18px]" />
-            <span className="text-[16px] font-bold tracking-[-0.025em]">
+            <span className="text-[15px] font-bold tracking-[-0.025em] xl:text-[16px]">
               WacaLaku
             </span>
           </Link>
 
           <nav
             aria-label="Navigasi utama"
-            className="flex flex-col items-start gap-3"
+            className="flex flex-col items-start gap-2.5"
           >
             <button
               type="button"
               onClick={() => setActiveDrawer("fitur")}
-              className="text-[13px] font-normal text-[#6B7280] transition hover:text-[#141519]"
+              className="text-[12.5px] font-normal text-[#6B7280] transition hover:text-[#141519]"
             >
               Fitur
             </button>
             <button
               type="button"
               onClick={() => setActiveDrawer("privasi")}
-              className="text-[13px] font-normal text-[#6B7280] transition hover:text-[#141519]"
+              className="text-[12.5px] font-normal text-[#6B7280] transition hover:text-[#141519]"
             >
               Privasi
             </button>
           </nav>
 
-          <p className="font-mono-tech text-[11px] tracking-[-0.01em] text-[#6B7280]">
+          <p className="font-mono-tech text-[10.5px] tracking-[-0.01em] text-[#6B7280]">
             WacaLaku © 2026
           </p>
         </aside>
 
-        {/* Col 2: Vertical Generative Wave Pillar */}
+        {/* Col 2: Vertical Sculpted Wave Pillar */}
         <div className="relative h-full border-r border-[#E4E4E7] bg-[#FAFAFC]">
-          <ParametricWave lineCount={46} />
+          <ParametricWave lineCount={44} />
         </div>
 
         {/* Col 3: Main Editorial Canvas */}
-        <main className="flex flex-col justify-between px-10 py-8 xl:px-14 xl:py-9">
+        <main className="flex flex-col justify-between px-9 py-8 xl:px-14 xl:py-9">
           <div className="flex justify-end">
             <Link
               href="/dashboard"
-              className="inline-flex items-center justify-center rounded-[2px] bg-[#141519] px-5 py-2.5 text-[13px] font-medium tracking-[-0.01em] text-white transition hover:bg-[#27272A]"
+              className="inline-flex h-9 items-center justify-center rounded-[1px] bg-[#141519] px-5 text-[12px] font-medium tracking-[-0.01em] text-white transition hover:bg-[#27272A]"
             >
               Buka Dashboard
             </Link>
           </div>
 
           <motion.div
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-            className="my-auto max-w-[540px] pl-2 xl:pl-6"
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="my-auto max-w-[520px] pl-1 xl:pl-4"
           >
-            <h1 className="text-[42px] font-bold leading-[1.06] tracking-[-0.038em] text-[#141519] xl:text-[52px]">
-              Baca pola kasir.
-              <span className="block">Putuskan lebih cepat.</span>
+            <h1 className="text-[clamp(30px,3.3vw,48px)] font-bold leading-[1.07] tracking-[-0.036em] text-[#141519]">
+              <span className="block whitespace-nowrap">Baca pola kasir.</span>
+              <span className="block whitespace-nowrap">
+                Putuskan lebih cepat.
+              </span>
             </h1>
 
-            <p className="mt-4 text-[14px] leading-relaxed text-[#52525B] xl:text-[15px]">
+            <p className="mt-3.5 text-[13px] leading-relaxed text-[#52525B] xl:text-[14px]">
               Analitik CSV kasir F&amp;B yang berjalan 100% lokal di browser.
             </p>
 
-            <div className="mt-7 flex flex-wrap items-center gap-3">
+            <div className="mt-6 flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 disabled={busy}
                 onClick={handleTryDemo}
-                className="inline-flex h-11 items-center justify-center rounded-[2px] bg-[#141519] px-5 text-[13px] font-medium text-white transition hover:bg-[#27272A] disabled:opacity-55"
+                className="inline-flex h-10 items-center justify-center rounded-[1px] bg-[#141519] px-5 text-[12.5px] font-medium text-white transition hover:bg-[#27272A] disabled:opacity-55"
               >
                 Coba Data Demo
               </button>
@@ -337,16 +339,16 @@ export default function HomePage() {
                 type="button"
                 disabled={busy}
                 onClick={openFilePicker}
-                className="inline-flex h-11 items-center justify-center gap-2 rounded-[2px] border border-[#141519] bg-white px-5 text-[13px] font-medium text-[#141519] transition hover:bg-[#F4F4F5] disabled:opacity-55"
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-[1px] border border-[#141519] bg-white px-5 text-[12.5px] font-medium text-[#141519] transition hover:bg-[#F4F4F5] disabled:opacity-55"
               >
                 <span>{isParsing ? "Membaca file..." : "Unggah CSV"}</span>
-                <PaperIcon className="h-[14px] w-[14px]" />
+                <PaperIcon className="h-[13px] w-[13px]" />
               </button>
             </div>
           </motion.div>
 
           <div className="flex justify-end">
-            <ul className="space-y-1.5 text-right font-mono-tech text-[11px] tracking-[0.01em] text-[#52525B] xl:text-[12px]">
+            <ul className="space-y-1.5 text-right font-mono-tech text-[10.5px] tracking-[0.01em] text-[#52525B] xl:text-[11px]">
               {FEATURES.map((item) => (
                 <li key={item.code}>
                   <button
@@ -364,131 +366,130 @@ export default function HomePage() {
       </div>
 
       {/* =================================================================
-          MOBILE & TABLET LAYOUT (< 1024px) — Asymmetric 68/32 Gallery Split
+          MOBILE & TABLET LAYOUT (< 900px) — 1:1 Swiss Gallery Split
          ================================================================= */}
-      <div className="grid min-h-[100dvh] grid-cols-[58%_42%] sm:grid-cols-[56%_44%] min-[900px]:hidden">
-        {/* Left Architectural Column */}
-        <div className="relative flex flex-col justify-between border-r border-[#E4E4E7]">
-          {/* Top Brand Row */}
-          <header className="relative flex h-[60px] items-center border-b border-[#E4E4E7] px-5 sm:h-[68px] sm:px-8">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2 text-[#141519]"
+      <div className="grid min-h-[100dvh] grid-cols-[52%_48%] grid-rows-[56px_1fr_92px] sm:grid-cols-[50%_50%] sm:grid-rows-[64px_1fr_104px] min-[900px]:hidden">
+        {/* Row 1, Col 1: Top Brand Header */}
+        <header className="relative col-start-1 row-start-1 flex items-center border-b border-r border-[#E4E4E7] pl-4 pr-3 sm:px-8">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 text-[#141519]"
+          >
+            <WacaLakuMark className="h-[15px] w-[15px] sm:h-[17px] sm:w-[17px]" />
+            <span className="text-[13.5px] font-bold tracking-[-0.025em] sm:text-[15px]">
+              WacaLaku
+            </span>
+          </Link>
+          <Crosshair className="absolute -bottom-[6.5px] -right-[4.5px] z-20" />
+        </header>
+
+        {/* Row 2, Col 1: Links + Hero + Index */}
+        <div className="col-start-1 row-start-2 flex flex-col justify-between border-r border-[#E4E4E7] py-5 pl-4 pr-2.5 sm:px-8 sm:py-7">
+          <nav
+            aria-label="Navigasi mobile"
+            className="flex flex-col items-start gap-2"
+          >
+            <button
+              type="button"
+              onClick={() => setActiveDrawer("fitur")}
+              className="text-[11px] text-[#6B7280] transition hover:text-[#141519] sm:text-[12.5px]"
             >
-              <WacaLakuMark className="h-[16px] w-[16px] sm:h-[18px] sm:w-[18px]" />
-              <span className="text-[15px] font-bold tracking-[-0.025em] sm:text-[16px]">
-                WacaLaku
+              Fitur
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveDrawer("privasi")}
+              className="text-[11px] text-[#6B7280] transition hover:text-[#141519] sm:text-[12.5px]"
+            >
+              Privasi
+            </button>
+          </nav>
+
+          <motion.main
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+            className="my-8 sm:my-10"
+          >
+            <h1 className="text-[clamp(14.5px,4.1vw,26px)] font-bold leading-[1.13] tracking-[-0.032em] text-[#141519]">
+              <span className="block whitespace-nowrap">Baca pola kasir.</span>
+              <span className="block whitespace-nowrap">
+                Putuskan lebih cepat.
               </span>
-            </Link>
-            <Crosshair className="absolute -bottom-[7px] -right-[4.5px] z-20" />
-          </header>
+            </h1>
 
-          {/* Middle Links + Hero + Index */}
-          <div className="flex flex-1 flex-col justify-between px-5 py-6 sm:px-8 sm:py-9">
-            <nav
-              aria-label="Navigasi mobile"
-              className="flex flex-col items-start gap-2.5"
-            >
-              <button
-                type="button"
-                onClick={() => setActiveDrawer("fitur")}
-                className="text-[12px] text-[#6B7280] transition hover:text-[#141519] sm:text-[13px]"
-              >
-                Fitur
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveDrawer("privasi")}
-                className="text-[12px] text-[#6B7280] transition hover:text-[#141519] sm:text-[13px]"
-              >
-                Privasi
-              </button>
-            </nav>
-
-            <motion.main
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              className="my-10 sm:my-12"
-            >
-              <h1 className="text-[19px] font-bold leading-[1.14] tracking-[-0.03em] text-[#141519] min-[390px]:text-[21px] sm:text-[32px] sm:leading-[1.09]">
-                Baca pola kasir.
-                <span className="block">Putuskan lebih cepat.</span>
-              </h1>
-
-              <p className="mt-2.5 max-w-[230px] text-[12px] leading-[1.55] text-[#52525B] sm:mt-3.5 sm:max-w-[320px] sm:text-[14px]">
-                Analitik CSV kasir F&amp;B yang berjalan 100% lokal di browser.
-              </p>
-
-              <div className="mt-5 flex w-full max-w-[168px] flex-col gap-2.5 sm:mt-6 sm:max-w-[196px]">
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={handleTryDemo}
-                  className="inline-flex h-10 w-full items-center justify-center rounded-[2px] bg-[#141519] px-3.5 text-[12px] font-medium text-white transition hover:bg-[#27272A] disabled:opacity-55 sm:h-11 sm:text-[13px]"
-                >
-                  Coba Data Demo
-                </button>
-
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={openFilePicker}
-                  className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-[2px] border border-[#141519] bg-white px-3.5 text-[12px] font-medium text-[#141519] transition hover:bg-[#F4F4F5] disabled:opacity-55 sm:h-11 sm:text-[13px]"
-                >
-                  <span>{isParsing ? "Membaca..." : "Unggah CSV"}</span>
-                  <PaperIcon className="h-[13px] w-[13px]" />
-                </button>
-              </div>
-            </motion.main>
-
-            <ul className="space-y-1.5 font-mono-tech text-[10px] tracking-[0.01em] text-[#52525B] sm:text-[11px]">
-              {FEATURES.map((item) => (
-                <li key={item.code}>
-                  <button
-                    type="button"
-                    onClick={() => setActiveDrawer("fitur")}
-                    className="text-left transition hover:text-[#141519]"
-                  >
-                    {item.code} / {item.title}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Bottom Dashboard & Copyright Row */}
-          <footer className="relative border-t border-[#E4E4E7] px-5 py-5 sm:px-8 sm:py-6">
-            <Crosshair className="absolute -right-[4.5px] -top-[7px] z-20" />
-            <Link
-              href="/dashboard"
-              className="inline-flex h-9 items-center justify-center rounded-[2px] bg-[#141519] px-4 text-[12px] font-medium text-white transition hover:bg-[#27272A] sm:h-10 sm:px-5 sm:text-[13px]"
-            >
-              Buka Dashboard
-            </Link>
-            <p className="mt-3 font-mono-tech text-[10px] text-[#6B7280] sm:text-[11px]">
-              WacaLaku © 2026
+            <p className="mt-2 text-[10.5px] leading-[1.45] text-[#646770] min-[390px]:text-[11px] sm:mt-3 sm:max-w-[260px] sm:text-[13px]">
+              Analitik CSV kasir F&amp;B yang berjalan 100% lokal di browser.
             </p>
-          </footer>
+
+            <div className="mt-4 flex w-[118px] flex-col gap-2 min-[390px]:w-[126px] sm:mt-5 sm:w-[152px] sm:gap-2.5">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={handleTryDemo}
+                className="inline-flex h-[34px] w-full items-center justify-center rounded-[1px] bg-[#141519] px-3 text-[10.5px] font-medium text-white transition hover:bg-[#27272A] disabled:opacity-55 min-[390px]:text-[11px] sm:h-[38px] sm:text-[12px]"
+              >
+                Coba Data Demo
+              </button>
+
+              <button
+                type="button"
+                disabled={busy}
+                onClick={openFilePicker}
+                className="inline-flex h-[34px] w-full items-center justify-center gap-1.5 rounded-[1px] border border-[#141519] bg-white px-3 text-[10.5px] font-medium text-[#141519] transition hover:bg-[#F4F4F5] disabled:opacity-55 min-[390px]:text-[11px] sm:h-[38px] sm:text-[12px]"
+              >
+                <span>{isParsing ? "Membaca..." : "Unggah CSV"}</span>
+                <PaperIcon className="h-[11.5px] w-[11.5px] sm:h-[12.5px] sm:w-[12.5px]" />
+              </button>
+            </div>
+          </motion.main>
+
+          <ul className="space-y-1.5 font-mono-tech text-[9.5px] tracking-[0.01em] text-[#52525B] min-[390px]:text-[10px] sm:text-[11px]">
+            {FEATURES.map((item) => (
+              <li key={item.code}>
+                <button
+                  type="button"
+                  onClick={() => setActiveDrawer("fitur")}
+                  className="text-left transition hover:text-[#141519]"
+                >
+                  {item.code} / {item.title}
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
 
-        {/* Right Uninterrupted Vertical Wave Gallery */}
-        <div className="relative h-full bg-[#FAFAFC]">
-          {/* Subtle continuation hairlines behind wave to align with crosshairs */}
+        {/* Row 3, Col 1: Bottom Dashboard & Copyright */}
+        <footer className="relative col-start-1 row-start-3 flex flex-col justify-center border-r border-t border-[#E4E4E7] pl-4 pr-3 sm:px-8">
+          <Crosshair className="absolute -right-[4.5px] -top-[6.5px] z-20" />
+          <Link
+            href="/dashboard"
+            className="inline-flex h-[32px] w-fit items-center justify-center rounded-[1px] bg-[#141519] px-3.5 text-[10.5px] font-medium text-white transition hover:bg-[#27272A] min-[390px]:text-[11px] sm:h-[36px] sm:px-4 sm:text-[12px]"
+          >
+            Buka Dashboard
+          </Link>
+          <p className="mt-2.5 font-mono-tech text-[9.5px] text-[#6B7280] min-[390px]:text-[10px] sm:text-[11px]">
+            WacaLaku © 2026
+          </p>
+        </footer>
+
+        {/* Rows 1-3, Col 2: Right Uninterrupted Sculpted Wave Gallery */}
+        <div className="relative col-start-2 row-start-1 row-end-4 bg-[#FAFAFC]">
+          {/* Garis lanjutan horizontal yang tepat sejajar dengan titik + */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-[60px] border-t border-[#E4E4E7]/70 sm:top-[68px]"
+            className="pointer-events-none absolute inset-x-0 top-[56px] border-t border-[#E4E4E7]/85 sm:top-[64px]"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-[101px] border-t border-[#E4E4E7]/70 sm:bottom-[115px]"
+            className="pointer-events-none absolute inset-x-0 bottom-[92px] border-t border-[#E4E4E7]/85 sm:bottom-[104px]"
           />
           <ParametricWave lineCount={36} className="relative z-10" />
         </div>
       </div>
 
       {/* =================================================================
-          DRAG-AND-DROP OVERLAY (Invisible until file is dragged over page)
+          DRAG-AND-DROP OVERLAY
          ================================================================= */}
       <AnimatePresence>
         {isDragging && (
@@ -565,7 +566,7 @@ export default function HomePage() {
                     type="button"
                     aria-label="Tutup panel"
                     onClick={() => setActiveDrawer(null)}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-[2px] border border-[#E4E4E7] bg-white text-[#52525B] transition hover:text-[#141519]"
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-[1px] border border-[#E4E4E7] bg-white text-[#52525B] transition hover:text-[#141519]"
                   >
                     <X className="h-4 w-4" />
                   </button>
@@ -646,7 +647,7 @@ export default function HomePage() {
                         </div>
                         <Link
                           href="/dashboard"
-                          className="ml-3 shrink-0 rounded-[2px] bg-[#141519] px-3 py-1.5 text-[12px] font-medium text-white"
+                          className="ml-3 shrink-0 rounded-[1px] bg-[#141519] px-3 py-1.5 text-[12px] font-medium text-white"
                         >
                           Dashboard
                         </Link>
@@ -663,7 +664,7 @@ export default function HomePage() {
                           }
                           void signIn("google", { callbackUrl: "/dashboard" });
                         }}
-                        className="inline-flex h-10 w-full items-center justify-center rounded-[2px] border border-[#141519] bg-white px-4 text-[13px] font-medium text-[#141519] transition hover:bg-[#F4F4F5]"
+                        className="inline-flex h-10 w-full items-center justify-center rounded-[1px] border border-[#141519] bg-white px-4 text-[13px] font-medium text-[#141519] transition hover:bg-[#F4F4F5]"
                       >
                         Masuk dengan Google (Opsional)
                       </button>
@@ -680,7 +681,7 @@ export default function HomePage() {
                     setActiveDrawer(null);
                     handleTryDemo();
                   }}
-                  className="inline-flex h-10 flex-1 items-center justify-center rounded-[2px] bg-[#141519] px-4 text-[12px] font-medium text-white transition hover:bg-[#27272A]"
+                  className="inline-flex h-10 flex-1 items-center justify-center rounded-[1px] bg-[#141519] px-4 text-[12px] font-medium text-white transition hover:bg-[#27272A]"
                 >
                   Coba Data Demo
                 </button>
@@ -691,7 +692,7 @@ export default function HomePage() {
                     setActiveDrawer(null);
                     openFilePicker();
                   }}
-                  className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-[2px] border border-[#141519] bg-white px-4 text-[12px] font-medium text-[#141519] transition hover:bg-[#F4F4F5]"
+                  className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-[1px] border border-[#141519] bg-white px-4 text-[12px] font-medium text-[#141519] transition hover:bg-[#F4F4F5]"
                 >
                   <span>Unggah CSV</span>
                   <PaperIcon className="h-[13px] w-[13px]" />
