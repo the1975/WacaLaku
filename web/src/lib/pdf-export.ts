@@ -29,10 +29,10 @@ type RGB = readonly [number, number, number];
 type FontStyle = "normal" | "bold";
 
 const COLORS = {
-  graphite: [31, 36, 45] as RGB,
-  indigo: [79, 70, 229] as RGB,
-  indigoBar: [99, 102, 241] as RGB,
-  indigoSoft: [238, 242, 255] as RGB,
+  graphite: [20, 21, 25] as RGB,
+  indigo: [124, 58, 237] as RGB,
+  indigoBar: [124, 58, 237] as RGB,
+  indigoSoft: [245, 243, 255] as RGB,
   emeraldBg: [236, 253, 245] as RGB,
   emeraldBorder: [167, 243, 208] as RGB,
   amberBg: [255, 251, 235] as RGB,
@@ -40,23 +40,23 @@ const COLORS = {
   amberText: [146, 64, 14] as RGB,
   roseBg: [255, 241, 242] as RGB,
   roseBorder: [254, 205, 211] as RGB,
-  border: [226, 232, 240] as RGB,
-  rowAlt: [248, 250, 252] as RGB,
-  textPrimary: [24, 28, 36] as RGB,
-  textSecondary: [71, 85, 105] as RGB,
-  textMuted: [148, 163, 184] as RGB,
+  border: [228, 228, 231] as RGB,
+  rowAlt: [248, 248, 250] as RGB,
+  textPrimary: [20, 21, 25] as RGB,
+  textSecondary: [82, 82, 91] as RGB,
+  textMuted: [113, 113, 122] as RGB,
   pos: [5, 150, 105] as RGB,
   neg: [225, 29, 72] as RGB,
   white: [255, 255, 255] as RGB,
 };
 
 const BRAND_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 32 32" fill="none">
-  <rect width="32" height="32" rx="9" fill="#1F242D"/>
-  <path d="M10.5 5.5H21.5C23.43 5.5 25 7.07 25 9V24.4C25 25.8 23.8 26.5 22.4 26.5C21.1 26.5 20.3 25.3 19 25.3C17.7 25.3 17.3 26.5 16 26.5C14.7 26.5 14.3 25.3 13 25.3C11.7 25.3 10.9 26.5 9.6 26.5C8.2 26.5 7 25.8 7 24.4V9C7 7.07 8.57 5.5 10.5 5.5Z" fill="#FFFFFF"/>
-  <rect x="9.5" y="12.5" width="3" height="6" rx="1.5" fill="#1F242D"/>
-  <rect x="19.5" y="10.2" width="3" height="8.3" rx="1.5" fill="#1F242D"/>
-  <rect x="14.5" y="16" width="3" height="5.5" rx="1.5" fill="#5B52F0"/>
-  <rect x="15.15" y="16.65" width="1.7" height="0.9" rx="0.45" fill="#A5B4FC"/>
+  <rect width="32" height="32" rx="4" fill="#141519"/>
+  <rect x="6" y="10.5" width="2.4" height="11" rx="0.5" fill="#FFFFFF"/>
+  <rect x="10.4" y="7.5" width="2.4" height="17" rx="0.5" fill="#FFFFFF"/>
+  <rect x="14.8" y="10.5" width="2.4" height="13" rx="0.5" fill="#FFFFFF"/>
+  <rect x="19.2" y="6.5" width="2.4" height="18" rx="0.5" fill="#7C3AED"/>
+  <rect x="23.6" y="11.5" width="2.4" height="9" rx="0.5" fill="#FFFFFF"/>
 </svg>`;
 
 const PLAIN_ACTION_LABEL: Record<MenuLifecycleAction, string> = {

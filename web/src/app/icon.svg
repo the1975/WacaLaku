@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <rect width="32" height="32" rx="9" fill="#1F242D"/>
-  <path d="M10.5 5.5H21.5C23.43 5.5 25 7.07 25 9V24.4C25 25.8 23.8 26.5 22.4 26.5C21.1 26.5 20.3 25.3 19 25.3C17.7 25.3 17.3 26.5 16 26.5C14.7 26.5 14.3 25.3 13 25.3C11.7 25.3 10.9 26.5 9.6 26.5C8.2 26.5 7 25.8 7 24.4V9C7 7.07 8.57 5.5 10.5 5.5Z" fill="#FFFFFF"/>
-  <rect x="9.5" y="12.5" width="3" height="6" rx="1.5" fill="#1F242D"/>
-  <rect x="19.5" y="10.2" width="3" height="8.3" rx="1.5" fill="#1F242D"/>
-  <rect x="14.5" y="16" width="3" height="5.5" rx="1.5" fill="#5B52F0"/>
-  <rect x="15.15" y="16.65" width="1.7" height="0.9" rx="0.45" fill="#A5B4FC" fill-opacity="0.9"/>
+  <rect width="32" height="32" rx="4" fill="#141519"/>
+  <rect x="6" y="10.5" width="2.4" height="11" rx="0.5" fill="#FFFFFF"/>
+  <rect x="10.4" y="7.5" width="2.4" height="17" rx="0.5" fill="#FFFFFF"/>
+  <rect x="14.8" y="10.5" width="2.4" height="13" rx="0.5" fill="#FFFFFF"/>
+  <rect x="19.2" y="6.5" width="2.4" height="18" rx="0.5" fill="#7C3AED"/>
+  <rect x="23.6" y="11.5" width="2.4" height="9" rx="0.5" fill="#FFFFFF"/>
 </svg>
