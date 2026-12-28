@@ -41,6 +41,12 @@ const heatmapCellSchema = z.object({
   revenue: z.number().finite().min(0),
 });
 
+const dailyActivityItemSchema = z.object({
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  receiptCount: z.number().int().min(0),
+  revenue: z.number().finite().min(0),
+});
+
 const menuQuadrantSchema = z.enum(["Bintang", "Stabil", "Potensial", "Lambat"]);
 
 const menuMatrixItemSchema = z.object({
@@ -74,6 +80,39 @@ const rescueBundleSchema = z.object({
   promoPrice: z.number().finite().min(0),
 });
 
+const menuOperationalStatSchema = z.object({
+  menuName: z.string().min(1).max(160),
+  activeDays: z.number().int().min(0),
+  avgDailyQty: z.number().finite().min(0),
+  weekdayAvgQty: z.number().finite().min(0),
+  weekendAvgQty: z.number().finite().min(0),
+  dailyQtyStdDev: z.number().finite().min(0),
+  dailyQtyCv: z.number().finite().min(0),
+  firstHalfQty: z.number().finite().min(0),
+  secondHalfQty: z.number().finite().min(0),
+  trendPct: z.number().finite(),
+  dayOfWeekQty: z.array(z.number().finite().min(0)).length(7),
+  multiItemReceiptRatio: z.number().finite().min(0).max(1),
+  avgReceiptValueWithItem: z.number().finite().min(0),
+});
+
+const operationalDiagnosticsSchema = z.object({
+  totalCalendarDays: z.number().int().min(0),
+  activeOperatingDays: z.number().int().min(0),
+  singleItemReceiptCount: z.number().int().min(0),
+  singleItemReceiptRatio: z.number().finite().min(0).max(1),
+  weekdayAvgReceipts: z.number().finite().min(0),
+  weekendAvgReceipts: z.number().finite().min(0),
+  weekdayAvgRevenue: z.number().finite().min(0),
+  weekendAvgRevenue: z.number().finite().min(0),
+  weekdayAvgItemsPerReceipt: z.number().finite().min(0),
+  weekendAvgItemsPerReceipt: z.number().finite().min(0),
+  dailyRevenueMean: z.number().finite().min(0),
+  dailyRevenueCv: z.number().finite().min(0),
+  top3MenuRevenueShare: z.number().finite().min(0).max(1),
+  menuStats: z.array(menuOperationalStatSchema).max(500),
+});
+
 export const analysisSummarySchema: z.ZodType<AnalysisSummary> = z.object({
   periodLabel: z.string().trim().min(1).max(80),
   sourceFile: z.string().trim().min(1).max(180),
@@ -85,6 +124,7 @@ export const analysisSummarySchema: z.ZodType<AnalysisSummary> = z.object({
     quietThreshold: z.number().finite().min(0),
     hourlyDistribution: z.array(hourlyItemSchema).max(24),
     heatmap: z.array(heatmapCellSchema).max(168),
+    dailyActivity: z.array(dailyActivityItemSchema).max(1100).optional(),
   }),
   menuMatrix: z.object({
     medianQty: z.number().finite().min(0),
@@ -96,6 +136,7 @@ export const analysisSummarySchema: z.ZodType<AnalysisSummary> = z.object({
     strengthen: z.array(strengthenBundleSchema).max(20),
     rescue: z.array(rescueBundleSchema).max(20),
   }),
+  diagnostics: operationalDiagnosticsSchema.optional(),
 });
 
 export const saveReportSchema = z.object({

@@ -70,13 +70,37 @@ describe("Paritas Core Analytics Engine TypeScript vs Fixture Python", () => {
   it("hasil analisis September 2026 cocok persis dengan fixture Python", () => {
     const actual = runCsvPipeline("transaksi_september_2026.csv", "September 2026");
     const expected = readFixture<AnalysisSummary>("september_2026_summary.json");
-    expect(actual).toEqual(expected);
+    const { dailyActivity, ...timePatternWithoutDaily } = actual.timePattern;
+    const { diagnostics, ...actualBase } = actual;
+    const comparable = {
+      ...actualBase,
+      ...(expected.diagnostics ? { diagnostics } : {}),
+      timePattern: expected.timePattern.dailyActivity
+        ? actual.timePattern
+        : timePatternWithoutDaily,
+    };
+    expect(comparable).toEqual(expected);
+    expect(
+      (dailyActivity ?? []).reduce((sum, item) => sum + item.receiptCount, 0)
+    ).toBe(actual.kpi.totalReceipts);
   });
 
   it("hasil analisis Oktober 2026 cocok persis dengan fixture Python", () => {
     const actual = runCsvPipeline("transaksi_oktober_2026.csv", "Oktober 2026");
     const expected = readFixture<AnalysisSummary>("oktober_2026_summary.json");
-    expect(actual).toEqual(expected);
+    const { dailyActivity, ...timePatternWithoutDaily } = actual.timePattern;
+    const { diagnostics, ...actualBase } = actual;
+    const comparable = {
+      ...actualBase,
+      ...(expected.diagnostics ? { diagnostics } : {}),
+      timePattern: expected.timePattern.dailyActivity
+        ? actual.timePattern
+        : timePatternWithoutDaily,
+    };
+    expect(comparable).toEqual(expected);
+    expect(
+      (dailyActivity ?? []).reduce((sum, item) => sum + item.receiptCount, 0)
+    ).toBe(actual.kpi.totalReceipts);
   });
 
   it("hasil perbandingan September -> Oktober 2026 cocok persis dengan fixture Python", () => {
