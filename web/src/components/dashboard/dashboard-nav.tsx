@@ -115,7 +115,7 @@ function AvatarDropdown({
         onClick={() => setOpen((v) => !v)}
         aria-label="Menu akun dan arsip"
         className={cn(
-          "flex items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-brand-soft text-brand transition hover:border-brand/40",
+          "flex items-center justify-center overflow-hidden rounded-full border border-[#E4E4E7] bg-[#F5F3FF] text-brand transition hover:border-brand/40",
           compact ? "h-8 w-8" : "h-9 w-9"
         )}
       >
@@ -138,18 +138,18 @@ function AvatarDropdown({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 4, scale: 0.97 }}
             transition={{ duration: 0.15 }}
-            className="absolute right-0 top-full z-50 mt-2 w-60 rounded-2xl border border-slate-200/80 bg-white/95 p-2 shadow-bento-dark backdrop-blur-xl"
+            className="absolute right-0 top-full z-50 mt-2 w-60 rounded-[4px] border border-[#E4E4E7] bg-white p-1.5 shadow-bento-dark"
           >
-            <div className="rounded-xl bg-slate-50 px-3 py-2">
-              <p className="truncate text-xs font-semibold text-[#181C24]">
+            <div className="rounded-[2px] border border-[#E4E4E7]/70 bg-[#F8F8FA] px-3 py-2">
+              <p className="truncate text-xs font-semibold text-[#141519]">
                 {user?.name ?? (isDemo ? "Mode Demo" : "Sesi Tamu")}
               </p>
-              <p className="mt-0.5 truncate text-[11px] text-slate-500">
+              <p className="mt-0.5 truncate font-mono-tech text-[10px] text-[#71717A]">
                 {user?.email ?? sourceLabel}
               </p>
             </div>
 
-            <div className="my-1.5 h-px bg-slate-200/70" />
+            <div className="my-1.5 h-px bg-[#E4E4E7]" />
 
             <button
               type="button"
@@ -157,7 +157,7 @@ function AvatarDropdown({
                 setOpen(false);
                 onArchiveClick();
               }}
-              className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-brand-soft hover:text-brand"
+              className="flex w-full items-center gap-2 rounded-[2px] px-3 py-2 text-xs font-medium text-[#3F3F46] transition hover:bg-brand-soft hover:text-brand"
             >
               <Archive className="h-3.5 w-3.5" />
               Arsip Laporan
@@ -171,7 +171,7 @@ function AvatarDropdown({
                     setOpen(false);
                     onSaveClick();
                   }}
-                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-brand-soft hover:text-brand"
+                  className="flex w-full items-center gap-2 rounded-[2px] px-3 py-2 text-xs font-medium text-[#3F3F46] transition hover:bg-brand-soft hover:text-brand"
                 >
                   <FolderDown className="h-3.5 w-3.5" />
                   Simpan Laporan
@@ -182,7 +182,7 @@ function AvatarDropdown({
                     setOpen(false);
                     onExportPdfClick();
                   }}
-                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-brand-soft hover:text-brand"
+                  className="flex w-full items-center gap-2 rounded-[2px] px-3 py-2 text-xs font-medium text-[#3F3F46] transition hover:bg-brand-soft hover:text-brand"
                 >
                   <Download className="h-3.5 w-3.5" />
                   Export PDF
@@ -193,13 +193,13 @@ function AvatarDropdown({
             <Link
               href="/"
               onClick={() => setOpen(false)}
-              className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-100"
+              className="flex w-full items-center gap-2 rounded-[2px] px-3 py-2 text-xs font-medium text-[#3F3F46] transition hover:bg-[#F4F4F5]"
             >
               <Home className="h-3.5 w-3.5" />
               Kembali ke Beranda
             </Link>
 
-            <div className="my-1.5 h-px bg-slate-200/70" />
+            <div className="my-1.5 h-px bg-[#E4E4E7]" />
 
             {user ? (
               <button
@@ -208,7 +208,7 @@ function AvatarDropdown({
                   setOpen(false);
                   onSignOutClick();
                 }}
-                className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-delta-neg transition hover:bg-rose-50"
+                className="flex w-full items-center gap-2 rounded-[2px] px-3 py-2 text-xs font-medium text-delta-neg transition hover:bg-rose-50"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 Keluar Akun
@@ -220,7 +220,7 @@ function AvatarDropdown({
                   setOpen(false);
                   onSignInClick();
                 }}
-                className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-brand transition hover:bg-brand-soft"
+                className="flex w-full items-center gap-2 rounded-[2px] px-3 py-2 text-xs font-semibold text-brand transition hover:bg-brand-soft"
               >
                 <LogIn className="h-3.5 w-3.5" />
                 Masuk Google
@@ -275,26 +275,26 @@ export function DashboardNav({
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/[0.86] backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-[#E4E4E7] bg-white/95 backdrop-blur-md">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          {/* Desktop >= 1024px: Dual-Row Header Tabs (ala Vercel) */}
+          {/* Desktop >= 1024px */}
           <div className="hidden lg:block">
             <div className="flex h-16 items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <Link href="/" className="transition hover:opacity-85">
                   <BrandLogo />
                 </Link>
-                <span className="text-slate-300">/</span>
-                <span className="rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand">
+                <span className="font-mono-tech text-[#D4D4D8]">/</span>
+                <span className="rounded-[2px] border border-[#E4E4E7] bg-[#F8F8FA] px-2.5 py-1 font-mono-tech text-[11px] font-medium uppercase tracking-[0.02em] text-[#141519]">
                   {periodLabel}
                 </span>
               </div>
 
-              <div className="flex items-center gap-2.5">
+              <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={onUploadClick}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-graphite transition hover:bg-slate-50"
+                  className="inline-flex items-center gap-1.5 rounded-[2px] border border-[#E4E4E7] bg-white px-3.5 py-2 text-xs font-medium text-[#141519] transition hover:border-[#141519]/30 hover:bg-[#F8F8FA]"
                 >
                   <Upload className="h-3.5 w-3.5" />
                   Upload CSV
@@ -302,7 +302,7 @@ export function DashboardNav({
                 <button
                   type="button"
                   onClick={onSaveClick}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-graphite transition hover:bg-slate-50"
+                  className="inline-flex items-center gap-1.5 rounded-[2px] border border-[#E4E4E7] bg-white px-3.5 py-2 text-xs font-medium text-[#141519] transition hover:border-[#141519]/30 hover:bg-[#F8F8FA]"
                 >
                   <FolderDown className="h-3.5 w-3.5" />
                   Simpan Laporan
@@ -310,7 +310,7 @@ export function DashboardNav({
                 <button
                   type="button"
                   onClick={onExportPdfClick}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-graphite px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-graphite-hover"
+                  className="inline-flex items-center gap-1.5 rounded-[2px] bg-[#141519] px-3.5 py-2 text-xs font-medium text-white transition hover:bg-[#27272A]"
                 >
                   <Download className="h-3.5 w-3.5" />
                   Export PDF
@@ -339,8 +339,8 @@ export function DashboardNav({
                     className={cn(
                       "relative pb-3 pt-1 text-sm font-medium transition-colors duration-150",
                       isActive
-                        ? "font-semibold text-[#181C24]"
-                        : "text-slate-500 hover:text-[#181C24]"
+                        ? "font-semibold text-[#141519]"
+                        : "text-[#71717A] hover:text-[#141519]"
                     )}
                   >
                     {tab.label}
@@ -352,7 +352,7 @@ export function DashboardNav({
                           stiffness: 420,
                           damping: 34,
                         }}
-                        className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-brand"
+                        className="absolute inset-x-0 bottom-0 h-[2px] bg-brand"
                       />
                     )}
                   </button>
@@ -361,7 +361,7 @@ export function DashboardNav({
             </nav>
           </div>
 
-          {/* Tablet 768px - 1023px: Single-Row Header + Menu Dropdown Kaca */}
+          {/* Tablet 768px - 1023px */}
           <div
             ref={tabletMenuRef}
             className="relative hidden h-16 items-center justify-between gap-3 md:flex lg:hidden"
@@ -371,7 +371,7 @@ export function DashboardNav({
                 type="button"
                 onClick={() => setTabletMenuOpen((v) => !v)}
                 aria-label="Buka menu navigasi"
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-graphite transition hover:bg-slate-50"
+                className="flex h-9 w-9 items-center justify-center rounded-[2px] border border-[#E4E4E7] bg-white text-[#141519] transition hover:bg-[#F8F8FA]"
               >
                 {tabletMenuOpen ? (
                   <X className="h-4 w-4" />
@@ -382,7 +382,7 @@ export function DashboardNav({
               <Link href="/" className="transition hover:opacity-85">
                 <BrandLogo />
               </Link>
-              <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-semibold text-brand">
+              <span className="rounded-[2px] border border-[#E4E4E7] bg-[#F8F8FA] px-2.5 py-0.5 font-mono-tech text-[11px] font-medium uppercase tracking-[0.02em] text-[#141519]">
                 {compactPeriod}
               </span>
             </div>
@@ -391,7 +391,7 @@ export function DashboardNav({
               <button
                 type="button"
                 onClick={onUploadClick}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-graphite transition hover:bg-slate-50"
+                className="inline-flex items-center gap-1.5 rounded-[2px] border border-[#E4E4E7] bg-white px-3 py-2 text-xs font-medium text-[#141519] transition hover:bg-[#F8F8FA]"
               >
                 <Upload className="h-3.5 w-3.5" />
                 Upload CSV
@@ -399,7 +399,7 @@ export function DashboardNav({
               <button
                 type="button"
                 onClick={onExportPdfClick}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-graphite px-3 py-2 text-xs font-semibold text-white transition hover:bg-graphite-hover"
+                className="inline-flex items-center gap-1.5 rounded-[2px] bg-[#141519] px-3 py-2 text-xs font-medium text-white transition hover:bg-[#27272A]"
               >
                 <Download className="h-3.5 w-3.5" />
                 Export PDF
@@ -423,7 +423,7 @@ export function DashboardNav({
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 4, scale: 0.97 }}
                   transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-                  className="absolute left-0 top-full z-50 mt-2 w-60 rounded-2xl border border-slate-200/80 bg-white/95 p-2 shadow-bento-dark backdrop-blur-xl"
+                  className="absolute left-0 top-full z-50 mt-2 w-60 rounded-[4px] border border-[#E4E4E7] bg-white p-1.5 shadow-bento-dark"
                 >
                   <div className="space-y-0.5">
                     {DASHBOARD_TABS.map((tab) => {
@@ -438,10 +438,10 @@ export function DashboardNav({
                             setTabletMenuOpen(false);
                           }}
                           className={cn(
-                            "flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition",
+                            "flex w-full items-center gap-2.5 rounded-[2px] px-3 py-2.5 text-sm font-medium transition",
                             isActive
                               ? "bg-brand-soft font-semibold text-brand"
-                              : "text-slate-700 hover:bg-slate-100/80"
+                              : "text-[#3F3F46] hover:bg-[#F4F4F5]"
                           )}
                         >
                           <Icon className="h-4 w-4" />
@@ -451,7 +451,7 @@ export function DashboardNav({
                     })}
                   </div>
 
-                  <div className="my-2 h-px bg-slate-200/70" />
+                  <div className="my-2 h-px bg-[#E4E4E7]" />
 
                   <button
                     type="button"
@@ -459,7 +459,7 @@ export function DashboardNav({
                       setTabletMenuOpen(false);
                       onSaveClick();
                     }}
-                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-100"
+                    className="flex w-full items-center gap-2.5 rounded-[2px] px-3 py-2 text-xs font-medium text-[#3F3F46] transition hover:bg-[#F4F4F5]"
                   >
                     <FolderDown className="h-3.5 w-3.5" />
                     Simpan Laporan
@@ -470,7 +470,7 @@ export function DashboardNav({
                       setTabletMenuOpen(false);
                       onArchiveClick();
                     }}
-                    className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 transition hover:bg-slate-100"
+                    className="flex w-full items-center gap-2.5 rounded-[2px] px-3 py-2 text-xs font-medium text-[#3F3F46] transition hover:bg-[#F4F4F5]"
                   >
                     <Archive className="h-3.5 w-3.5" />
                     Arsip Laporan
@@ -481,7 +481,7 @@ export function DashboardNav({
                       setTabletMenuOpen(false);
                       onExportPdfClick();
                     }}
-                    className="mt-1 flex w-full items-center justify-center gap-1.5 rounded-xl bg-graphite px-3 py-2 text-xs font-semibold text-white transition hover:bg-graphite-hover"
+                    className="mt-1 flex w-full items-center justify-center gap-1.5 rounded-[2px] bg-[#141519] px-3 py-2 text-xs font-medium text-white transition hover:bg-[#27272A]"
                   >
                     <Download className="h-3.5 w-3.5" />
                     Export PDF
@@ -491,13 +491,13 @@ export function DashboardNav({
             </AnimatePresence>
           </div>
 
-          {/* Mobile < 768px: Minimal Top Header */}
-          <div className="flex h-12 items-center justify-between md:hidden">
-            <div className="flex items-center gap-2">
+          {/* Mobile < 768px */}
+          <div className="flex h-[54px] items-center justify-between md:hidden">
+            <div className="flex items-center gap-2.5">
               <Link href="/" className="transition hover:opacity-85">
-                <BrandLogo />
+                <BrandLogo compact />
               </Link>
-              <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-brand">
+              <span className="rounded-[2px] border border-[#E4E4E7] bg-[#F8F8FA] px-2 py-0.5 font-mono-tech text-[10.5px] font-medium uppercase tracking-[0.02em] text-[#141519]">
                 {compactPeriod}
               </span>
             </div>
@@ -518,13 +518,13 @@ export function DashboardNav({
         </div>
       </header>
 
-      {/* Mobile < 768px: Floating Dark-Graphite Glass Dock */}
+      {/* Mobile < 768px: Crisp Matte Charcoal Floating Dock */}
       <nav
         aria-label="Navigasi bawah mobile"
-        style={{ bottom: "max(1rem, env(safe-area-inset-bottom))" }}
+        style={{ bottom: "max(0.9rem, env(safe-area-inset-bottom))" }}
         className="fixed left-1/2 z-40 -translate-x-1/2 md:hidden"
       >
-        <div className="flex items-center gap-1 rounded-full border border-white/15 bg-graphite/[0.88] p-1 shadow-bento-dark backdrop-blur-xl">
+        <div className="flex items-center gap-1.5 rounded-[5px] border border-[#2E2F36] bg-[#141519]/[0.96] p-1.5 shadow-bento-dark backdrop-blur-md">
           {DASHBOARD_TABS.map((tab) => {
             const Icon = TAB_ICONS[tab.id];
             const isActive = activeTab === tab.id;
@@ -536,8 +536,8 @@ export function DashboardNav({
                 aria-label={tab.label}
                 title={tab.label}
                 className={cn(
-                  "relative flex h-9 w-9 items-center justify-center rounded-full transition-colors duration-150",
-                  isActive ? "text-white" : "text-slate-300 hover:text-white"
+                  "relative flex h-9 w-9 items-center justify-center rounded-[3px] transition-colors duration-150",
+                  isActive ? "text-white" : "text-[#A1A1AA] hover:text-white"
                 )}
               >
                 {isActive && (
@@ -548,10 +548,10 @@ export function DashboardNav({
                       stiffness: 420,
                       damping: 34,
                     }}
-                    className="absolute inset-0 rounded-full bg-brand-bar shadow-sm"
+                    className="absolute inset-0 rounded-[3px] bg-brand"
                   />
                 )}
-                <Icon className="relative z-10 h-4 w-4" strokeWidth={2} />
+                <Icon className="relative z-10 h-4 w-4" strokeWidth={1.85} />
               </button>
             );
           })}
@@ -563,9 +563,9 @@ export function DashboardNav({
             onClick={onUploadClick}
             aria-label="Upload CSV"
             title="Upload CSV"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white transition hover:bg-white/20"
+            className="flex h-9 w-9 items-center justify-center rounded-[3px] border border-white/20 bg-white/[0.06] text-white transition hover:bg-white/15"
           >
-            <Plus className="h-4 w-4" strokeWidth={2.2} />
+            <Plus className="h-4 w-4" strokeWidth={2} />
           </button>
         </div>
       </nav>

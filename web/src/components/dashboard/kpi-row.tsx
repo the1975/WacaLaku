@@ -11,6 +11,7 @@ import {
   formatSignedDiff,
   formatSignedPercent,
 } from "@/lib/format";
+import { CardCrosshairs } from "./card-crosshairs";
 
 function CountUpValue({
   target,
@@ -74,14 +75,16 @@ export function KpiRow({ kpi, comparison, animateIntro }: KpiRowProps) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
       onClick={() => setDetailOpen((v) => !v)}
-      className="bento-card-dark flex h-full cursor-pointer flex-col justify-between p-4 md:p-6"
+      className="bento-card-dark relative flex h-full cursor-pointer flex-col justify-between p-4 md:p-6"
     >
+      <CardCrosshairs />
+
       <div>
-        <p className="text-xs font-medium text-slate-400 md:text-sm">
+        <p className="text-xs font-medium text-[#A1A1AA] md:text-sm">
           Total Omzet
         </p>
-        <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 lg:justify-start lg:gap-3">
-          <p className="text-[28px] font-bold leading-none tracking-tight text-white tabular-nums md:text-4xl">
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 lg:justify-start lg:gap-3">
+          <p className="font-mono-tech text-[26px] font-bold leading-none tracking-[-0.03em] text-white tabular-nums md:text-[34px]">
             <CountUpValue
               target={kpi.totalRevenue}
               format={formatCompactRupiah}
@@ -107,8 +110,8 @@ export function KpiRow({ kpi, comparison, animateIntro }: KpiRowProps) {
 
         <div className="grid grid-cols-3 gap-2 md:gap-4">
           <div>
-            <p className="text-[11px] text-slate-400 md:text-xs">Struk</p>
-            <p className="mt-1 text-sm font-bold text-white tabular-nums md:text-lg">
+            <p className="text-[11px] text-[#A1A1AA] md:text-xs">Struk</p>
+            <p className="mt-1 font-mono-tech text-sm font-semibold text-white tabular-nums md:text-lg">
               {formatNumberId(kpi.totalReceipts)}
             </p>
             {receiptsDelta !== null && (
@@ -125,8 +128,8 @@ export function KpiRow({ kpi, comparison, animateIntro }: KpiRowProps) {
           </div>
 
           <div className="border-l border-white/10 pl-2.5 md:pl-4">
-            <p className="text-[11px] text-slate-400 md:text-xs">Rata-rata</p>
-            <p className="mt-1 text-sm font-bold text-white tabular-nums md:text-lg">
+            <p className="text-[11px] text-[#A1A1AA] md:text-xs">Rata-rata</p>
+            <p className="mt-1 font-mono-tech text-sm font-semibold text-white tabular-nums md:text-lg">
               {formatShortRupiah(kpi.averageBasketValue, false)}
             </p>
             {basketDelta !== null && (
@@ -143,8 +146,8 @@ export function KpiRow({ kpi, comparison, animateIntro }: KpiRowProps) {
           </div>
 
           <div className="border-l border-white/10 pl-2.5 md:pl-4">
-            <p className="text-[11px] text-slate-400 md:text-xs">Item/Struk</p>
-            <p className="mt-1 text-sm font-bold text-white tabular-nums md:text-lg">
+            <p className="text-[11px] text-[#A1A1AA] md:text-xs">Item/Struk</p>
+            <p className="mt-1 font-mono-tech text-sm font-semibold text-white tabular-nums md:text-lg">
               {kpi.averageItemsPerReceipt.toFixed(2).replace(".", ",")}
             </p>
             {itemsDelta !== null && (
@@ -170,7 +173,7 @@ export function KpiRow({ kpi, comparison, animateIntro }: KpiRowProps) {
               transition={{ duration: 0.16 }}
               className="overflow-hidden"
             >
-              <div className="mt-3.5 flex flex-wrap items-center justify-between gap-1 rounded-xl bg-white/[0.06] px-3 py-2 text-[11px] text-slate-300 tabular-nums">
+              <div className="mt-3.5 flex flex-wrap items-center justify-between gap-1 rounded-[2px] border border-white/10 bg-white/[0.04] px-3 py-2 font-mono-tech text-[10.5px] text-[#D4D4D8] tabular-nums">
                 <span>
                   {formatRupiah(kpi.totalRevenue)} ·{" "}
                   {formatNumberId(kpi.totalItemsSold)} item terjual

@@ -15,6 +15,7 @@ import {
 import type { HourlyDistributionItem, TimePatternSummary } from "@/core";
 import { formatRupiah } from "@/core";
 import { formatNumberId } from "@/lib/format";
+import { CardCrosshairs } from "./card-crosshairs";
 
 interface CustomTooltipProps {
   active?: boolean;
@@ -26,23 +27,25 @@ function HourlyTooltip({ active, payload }: CustomTooltipProps) {
   const point = payload[0].payload;
 
   return (
-    <div className="rounded-xl border border-slate-200/80 bg-white/95 px-2.5 py-2 text-[11px] shadow-bento backdrop-blur-md tabular-nums sm:px-3 sm:text-xs">
+    <div className="rounded-[3px] border border-[#E4E4E7] bg-white px-2.5 py-2 text-[11px] shadow-bento tabular-nums sm:px-3 sm:text-xs">
       <div className="flex items-center justify-between gap-3">
-        <span className="font-semibold text-[#181C24]">Jam {point.label}</span>
+        <span className="font-mono-tech font-semibold text-[#141519]">
+          Jam {point.label}
+        </span>
         <span
           className={
             point.isQuietHour
-              ? "rounded-full bg-brand-soft px-1.5 py-0.5 text-[10px] font-semibold text-brand"
-              : "rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-graphite"
+              ? "rounded-[2px] border border-brand/35 bg-brand-soft px-1.5 py-0.5 font-mono-tech text-[10px] font-medium text-brand"
+              : "rounded-[2px] border border-[#E4E4E7] bg-[#F8F8FA] px-1.5 py-0.5 font-mono-tech text-[10px] font-medium text-[#141519]"
           }
         >
           {point.isQuietHour ? "Sepi" : "Ramai"}
         </span>
       </div>
-      <p className="mt-1 text-slate-600">
+      <p className="mt-1 font-mono-tech text-[#52525B]">
         {formatNumberId(point.receiptCount)} struk
       </p>
-      <p className="font-semibold text-[#181C24]">
+      <p className="font-mono-tech font-semibold text-[#141519]">
         {formatRupiah(point.revenue)}
       </p>
     </div>
@@ -77,75 +80,86 @@ export function HourlyChart({ timePattern, animateIntro }: HourlyChartProps) {
         delay: animateIntro ? 0.12 : 0,
         ease: [0.22, 1, 0.36, 1],
       }}
-      className="bento-card flex h-full flex-col justify-between p-4 md:p-6"
+      className="bento-card relative flex h-full flex-col justify-between p-4 md:p-6"
     >
+      <CardCrosshairs />
+
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold text-[#181C24] md:text-base">
+        <h2 className="text-sm font-semibold tracking-[-0.015em] text-[#141519] md:text-base">
           Pola Jam Ramai &amp; Sepi
         </h2>
-        <div className="flex items-center gap-2 text-[11px] font-medium text-slate-600 sm:text-xs">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-white px-2.5 py-1">
-            <span className="h-2 w-2 rounded-full bg-graphite" />
+        <div className="flex items-center gap-2 text-[11px] font-medium text-[#52525B] sm:text-xs">
+          <span className="inline-flex items-center gap-1.5 rounded-[2px] border border-[#E4E4E7] bg-white px-2.5 py-1 text-[#141519]">
+            <span className="h-2 w-2 rounded-[1.5px] bg-[#141519]" />
             Ramai
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-brand/20 bg-brand-soft/70 px-2.5 py-1 text-brand">
-            <span className="h-2 w-2 rounded-full bg-brand-bar" />
+          <span className="inline-flex items-center gap-1.5 rounded-[2px] border border-[#E4E4E7] bg-white px-2.5 py-1 text-brand">
+            <span className="h-2 w-2 rounded-[1.5px] bg-brand" />
             {quietLegendLabel}
           </span>
         </div>
       </div>
 
       <div className="mt-3.5 overflow-x-auto pb-1">
-        <div className="h-[200px] min-w-[420px] md:h-[250px] md:min-w-0 lg:h-[220px]">
+        <div className="h-[195px] min-w-[420px] md:h-[245px] md:min-w-0 lg:h-[215px]">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={hourlyDistribution}
               margin={{ top: 8, right: 4, left: -22, bottom: 2 }}
-              barCategoryGap="28%"
+              barCategoryGap="30%"
             >
               <CartesianGrid
                 vertical={false}
-                stroke="#E2E8F0"
-                strokeOpacity={0.7}
+                stroke="#E4E4E7"
+                strokeOpacity={0.85}
               />
               {startLabel && endLabel && (
                 <ReferenceArea
                   x1={startLabel}
                   x2={endLabel}
-                  fill="#EEF2FF"
+                  fill="#F5F3FF"
                   fillOpacity={0.95}
-                  stroke="#C7D2FE"
-                  strokeOpacity={0.4}
+                  stroke="#C4B5FD"
+                  strokeDasharray="3 3"
+                  strokeOpacity={0.75}
                 />
               )}
               <XAxis
                 dataKey="label"
                 axisLine={false}
                 tickLine={false}
-                tick={{ fill: "#64748B", fontSize: 10 }}
+                tick={{
+                  fill: "#71717A",
+                  fontSize: 10,
+                  fontFamily: "var(--font-jetbrains-mono), monospace",
+                }}
                 dy={5}
               />
               <YAxis
                 axisLine={false}
                 tickLine={false}
                 allowDecimals={false}
-                tick={{ fill: "#94A3B8", fontSize: 10 }}
+                tick={{
+                  fill: "#71717A",
+                  fontSize: 10,
+                  fontFamily: "var(--font-jetbrains-mono), monospace",
+                }}
               />
               <Tooltip
-                cursor={{ fill: "rgba(99, 102, 241, 0.06)" }}
+                cursor={{ fill: "rgba(124, 58, 237, 0.06)" }}
                 content={<HourlyTooltip />}
               />
               <Bar
                 dataKey="receiptCount"
-                radius={[5, 5, 0, 0]}
-                maxBarSize={22}
+                radius={[2, 2, 0, 0]}
+                maxBarSize={20}
                 isAnimationActive={animateIntro}
                 animationDuration={450}
               >
                 {hourlyDistribution.map((entry) => (
                   <Cell
                     key={entry.hour}
-                    fill={entry.isQuietHour ? "#6366F1" : "#1F242D"}
+                    fill={entry.isQuietHour ? "#7C3AED" : "#141519"}
                   />
                 ))}
               </Bar>

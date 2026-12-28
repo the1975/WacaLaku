@@ -12,6 +12,7 @@ import {
 } from "@/core";
 import { copyTextToClipboard } from "@/lib/clipboard";
 import { cn } from "@/lib/utils";
+import { CardCrosshairs } from "./card-crosshairs";
 
 interface BundlingFeaturedCardProps {
   bundling: BundlingSummary;
@@ -67,11 +68,12 @@ export function BundlingFeaturedCard({
 
   if (!itemA || !itemB) {
     return (
-      <section className="bento-card p-4 md:p-6">
-        <h2 className="text-sm font-semibold text-[#181C24] md:text-base">
+      <section className="bento-card relative p-4 md:p-6">
+        <CardCrosshairs />
+        <h2 className="text-sm font-semibold tracking-[-0.015em] text-[#141519] md:text-base">
           Top Bundling
         </h2>
-        <p className="mt-2 text-xs leading-relaxed text-slate-500">
+        <p className="mt-2 text-xs leading-relaxed text-[#71717A]">
           Belum ditemukan pasangan menu yang kuat pada periode ini.
         </p>
       </section>
@@ -109,30 +111,30 @@ export function BundlingFeaturedCard({
         delay: animateIntro ? 0.16 : 0,
         ease: [0.22, 1, 0.36, 1],
       }}
-      className="bento-card p-4 md:p-6"
+      className="bento-card relative p-4 md:p-6"
     >
+      <CardCrosshairs />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-center lg:gap-6">
         {/* Kiri: Label, Badge, & Nama Paket */}
         <div className="lg:col-span-4">
           <div className="flex items-center justify-between gap-2 lg:justify-start">
-            <h2 className="text-sm font-semibold text-[#181C24] md:text-base">
+            <h2 className="text-sm font-semibold tracking-[-0.015em] text-[#141519] md:text-base">
               Top Bundling
             </h2>
 
-            {/* Mobile: panah ke tab Bundling; Tablet/Desktop: badge sejajar */}
             <div className="flex items-center gap-1.5">
               <div className="hidden items-center gap-1.5 md:flex">
                 {topMba ? (
                   <>
-                    <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-brand tabular-nums">
+                    <span className="rounded-[2px] border border-brand/45 bg-brand-soft px-2 py-0.5 font-mono-tech text-[11px] font-medium text-brand tabular-nums">
                       Lift {topMba.lift.toFixed(2)}x
                     </span>
-                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 tabular-nums">
+                    <span className="rounded-[2px] border border-[#E4E4E7] bg-[#F8F8FA] px-2 py-0.5 font-mono-tech text-[11px] font-medium text-[#52525B] tabular-nums">
                       {Math.round(topMba.confidence * 100)}%
                     </span>
                   </>
                 ) : (
-                  <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-brand">
+                  <span className="rounded-[2px] border border-brand/45 bg-brand-soft px-2 py-0.5 font-mono-tech text-[11px] font-medium text-brand">
                     Penyelamat
                   </span>
                 )}
@@ -143,7 +145,7 @@ export function BundlingFeaturedCard({
                   type="button"
                   onClick={onOpenBundlingTab}
                   aria-label="Buka tab Bundling"
-                  className="rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-graphite md:hidden"
+                  className="rounded-[2px] p-1 text-[#71717A] transition hover:bg-[#F4F4F5] hover:text-[#141519] md:hidden"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
@@ -151,36 +153,38 @@ export function BundlingFeaturedCard({
             </div>
           </div>
 
-          <p className="mt-2 text-sm font-bold text-[#181C24] md:text-lg">
-            {itemA} + {itemB}
-          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-2 md:block">
+            <p className="text-sm font-semibold tracking-[-0.015em] text-[#141519] md:text-lg md:font-bold">
+              {itemA} + {itemB}
+            </p>
 
-          {/* Badge mobile di bawah nama paket */}
-          <div className="mt-2 flex flex-wrap items-center gap-1.5 md:hidden">
-            {topMba ? (
-              <>
-                <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-brand tabular-nums">
-                  Lift {topMba.lift.toFixed(2)}x
+            {/* Badge mobile sejajar / wrap rapi */}
+            <div className="flex flex-wrap items-center gap-1.5 md:hidden">
+              {topMba ? (
+                <>
+                  <span className="rounded-[2px] border border-brand/45 bg-brand-soft px-2 py-0.5 font-mono-tech text-[10.5px] font-medium text-brand tabular-nums">
+                    Lift {topMba.lift.toFixed(2)}x
+                  </span>
+                  <span className="rounded-[2px] border border-[#E4E4E7] bg-[#F8F8FA] px-2 py-0.5 font-mono-tech text-[10.5px] font-medium text-[#52525B] tabular-nums">
+                    {Math.round(topMba.confidence * 100)}%
+                  </span>
+                </>
+              ) : (
+                <span className="rounded-[2px] border border-brand/45 bg-brand-soft px-2 py-0.5 font-mono-tech text-[10.5px] font-medium text-brand">
+                  Penyelamat
                 </span>
-                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 tabular-nums">
-                  {Math.round(topMba.confidence * 100)}%
-                </span>
-              </>
-            ) : (
-              <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-brand">
-                Penyelamat
-              </span>
-            )}
+              )}
+            </div>
           </div>
         </div>
 
-        {/* Tengah: Slider Diskon (Tampil di Tablet & Desktop) */}
+        {/* Tengah: Slider Diskon (Tablet & Desktop) */}
         <div className="hidden md:block lg:col-span-4">
           <div className="flex items-center justify-between text-xs">
-            <label htmlFor="featured-discount" className="font-medium text-slate-500">
+            <label htmlFor="featured-discount" className="font-medium text-[#71717A]">
               Diskon
             </label>
-            <span className="font-semibold text-[#181C24] tabular-nums">
+            <span className="font-mono-tech font-semibold text-[#141519] tabular-nums">
               {discount}%
             </span>
           </div>
@@ -194,10 +198,10 @@ export function BundlingFeaturedCard({
             onChange={(e) => setDiscount(Number(e.target.value))}
             className="wacalaku-slider mt-2.5 w-full"
             style={{
-              background: `linear-gradient(to right, #4F46E5 0%, #4F46E5 ${sliderProgress}%, #E2E8F0 ${sliderProgress}%, #E2E8F0 100%)`,
+              background: `linear-gradient(to right, #7C3AED 0%, #7C3AED ${sliderProgress}%, #E4E4E7 ${sliderProgress}%, #E4E4E7 100%)`,
             }}
           />
-          <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-400 tabular-nums">
+          <div className="mt-1.5 flex items-center justify-between font-mono-tech text-[10.5px] text-[#A1A1AA] tabular-nums">
             <span>5%</span>
             <span>15%</span>
             <span>25%</span>
@@ -205,12 +209,12 @@ export function BundlingFeaturedCard({
         </div>
 
         {/* Kanan: Harga & Aksi */}
-        <div className="flex items-end justify-between gap-3 border-t border-slate-200/70 pt-3 md:items-center md:pt-4 lg:col-span-4 lg:flex-col lg:items-end lg:gap-2.5 lg:border-t-0 lg:pt-0">
+        <div className="flex items-end justify-between gap-3 border-t border-[#E4E4E7] pt-3 md:items-center md:pt-4 lg:col-span-4 lg:flex-col lg:items-end lg:gap-2.5 lg:border-t-0 lg:pt-0">
           <div className="flex flex-col md:flex-row md:items-baseline md:gap-2.5">
-            <p className="text-xs text-slate-400 line-through tabular-nums md:text-sm">
+            <p className="font-mono-tech text-xs text-[#A1A1AA] line-through tabular-nums md:text-sm">
               {formatRupiah(normalPrice)}
             </p>
-            <p className="text-base font-bold tracking-tight text-brand tabular-nums md:text-xl">
+            <p className="font-mono-tech text-base font-bold tracking-tight text-brand tabular-nums md:text-xl">
               {formatRupiah(promoPrice)}
             </p>
           </div>
@@ -221,10 +225,10 @@ export function BundlingFeaturedCard({
               onClick={() => setPreviewOpen((v) => !v)}
               aria-label="Pratinjau teks promo"
               className={cn(
-                "hidden h-9 w-9 items-center justify-center rounded-xl border transition md:inline-flex",
+                "hidden h-9 w-9 items-center justify-center rounded-[2px] border transition md:inline-flex",
                 previewOpen
-                  ? "border-brand/40 bg-brand-soft text-brand"
-                  : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-graphite"
+                  ? "border-brand/50 bg-brand-soft text-brand"
+                  : "border-[#E4E4E7] bg-white text-[#52525B] hover:border-[#141519]/30 hover:text-[#141519]"
               )}
             >
               <Eye className="h-4 w-4" />
@@ -234,10 +238,10 @@ export function BundlingFeaturedCard({
               type="button"
               onClick={handleCopy}
               className={cn(
-                "inline-flex h-9 items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-semibold text-white transition duration-150 md:text-sm",
+                "inline-flex h-9 items-center justify-center gap-1.5 rounded-[2px] px-4 text-xs font-medium text-white transition duration-150 md:text-sm",
                 copied
-                  ? "bg-delta-posBright shadow-delta-pos"
-                  : "bg-brand hover:bg-brand-hover"
+                  ? "bg-delta-posBright"
+                  : "bg-[#141519] hover:bg-[#27272A]"
               )}
             >
               {copied ? (
@@ -260,9 +264,9 @@ export function BundlingFeaturedCard({
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 4, scale: 0.97 }}
                   transition={{ duration: 0.14 }}
-                  className="absolute bottom-full right-0 z-30 mb-2 w-72 rounded-xl border border-slate-200/80 bg-white/95 p-3 text-xs leading-relaxed text-slate-700 shadow-bento-dark backdrop-blur-xl"
+                  className="absolute bottom-full right-0 z-30 mb-2 w-72 rounded-[4px] border border-[#E4E4E7] bg-white p-3 text-xs leading-relaxed text-[#3F3F46] shadow-bento-dark"
                 >
-                  <p className="mb-1 text-[11px] font-semibold text-slate-400">
+                  <p className="mb-1 font-mono-tech text-[10px] font-medium uppercase text-[#71717A]">
                     Pratinjau Pesan WA / IG
                   </p>
                   <p>{promoText}</p>

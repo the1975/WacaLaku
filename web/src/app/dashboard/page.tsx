@@ -329,7 +329,7 @@ export default function DashboardPage() {
         onChange={(e) => handleFileSelected(e.target.files?.[0])}
       />
 
-      <main className="mx-auto max-w-6xl px-3.5 pb-20 pt-3.5 sm:px-5 md:pb-10 md:pt-5 lg:px-6 lg:pt-6">
+      <main className="mx-auto max-w-6xl px-3.5 pb-28 pt-4 sm:px-5 md:pb-10 md:pt-5 lg:px-6 lg:pt-6">
         {activeTab === "ringkasan" && (
           <div className="grid grid-cols-1 gap-3.5 md:gap-4 lg:grid-cols-12 lg:gap-5">
             <div className="lg:col-span-5">
