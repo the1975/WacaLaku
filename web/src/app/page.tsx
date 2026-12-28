@@ -122,11 +122,16 @@ export default function HomePage() {
 
   useEffect(() => {
     if (!activeDrawer) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setActiveDrawer(null);
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [activeDrawer]);
 
   const handleFileSelected = async (file: File | undefined) => {
@@ -533,47 +538,49 @@ export default function HomePage() {
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-              className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col justify-between border-l border-[#E4E4E7] bg-[#F8F8FA] p-6 sm:p-8"
+              className="fixed inset-y-0 right-0 z-50 flex h-[100dvh] w-full max-w-md flex-col border-l border-[#E4E4E7] bg-[#F8F8FA]"
             >
-              <div>
-                <div className="flex items-center justify-between border-b border-[#E4E4E7] pb-4">
-                  <div className="flex items-center gap-4">
-                    <button
-                      type="button"
-                      onClick={() => setActiveDrawer("fitur")}
-                      className={`font-mono-tech text-[12px] transition ${
-                        activeDrawer === "fitur"
-                          ? "font-semibold text-[#141519]"
-                          : "text-[#6B7280] hover:text-[#141519]"
-                      }`}
-                    >
-                      01 / Fitur
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setActiveDrawer("privasi")}
-                      className={`font-mono-tech text-[12px] transition ${
-                        activeDrawer === "privasi"
-                          ? "font-semibold text-[#141519]"
-                          : "text-[#6B7280] hover:text-[#141519]"
-                      }`}
-                    >
-                      02 / Privasi
-                    </button>
-                  </div>
-
+              {/* Header pinned */}
+              <div className="flex shrink-0 items-center justify-between border-b border-[#E4E4E7] px-6 py-4 sm:px-8 sm:py-5">
+                <div className="flex items-center gap-4">
                   <button
                     type="button"
-                    aria-label="Tutup panel"
-                    onClick={() => setActiveDrawer(null)}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-[1px] border border-[#E4E4E7] bg-white text-[#52525B] transition hover:text-[#141519]"
+                    onClick={() => setActiveDrawer("fitur")}
+                    className={`font-mono-tech text-[12px] transition ${
+                      activeDrawer === "fitur"
+                        ? "font-semibold text-[#141519]"
+                        : "text-[#6B7280] hover:text-[#141519]"
+                    }`}
                   >
-                    <X className="h-4 w-4" />
+                    01 / Fitur
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveDrawer("privasi")}
+                    className={`font-mono-tech text-[12px] transition ${
+                      activeDrawer === "privasi"
+                        ? "font-semibold text-[#141519]"
+                        : "text-[#6B7280] hover:text-[#141519]"
+                    }`}
+                  >
+                    02 / Privasi
                   </button>
                 </div>
 
+                <button
+                  type="button"
+                  aria-label="Tutup panel"
+                  onClick={() => setActiveDrawer(null)}
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-[1px] border border-[#E4E4E7] bg-white text-[#52525B] transition hover:text-[#141519]"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              {/* Konten tengah scrollable */}
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-6 sm:px-8">
                 {activeDrawer === "fitur" ? (
-                  <div className="mt-6 space-y-6">
+                  <div className="space-y-6">
                     <div>
                       <h2 className="text-xl font-bold tracking-[-0.03em] text-[#141519]">
                         Analitik POS tanpa kirim data mentah.
@@ -607,7 +614,7 @@ export default function HomePage() {
                     </a>
                   </div>
                 ) : (
-                  <div className="mt-6 space-y-5">
+                  <div className="space-y-5">
                     <div>
                       <h2 className="text-xl font-bold tracking-[-0.03em] text-[#141519]">
                         Arsitektur 100% Local-First.
@@ -673,7 +680,8 @@ export default function HomePage() {
                 )}
               </div>
 
-              <div className="mt-8 flex items-center gap-2.5 border-t border-[#E4E4E7] pt-4">
+              {/* Footer CTA pinned */}
+              <div className="flex shrink-0 items-center gap-2.5 border-t border-[#E4E4E7] bg-[#F8F8FA] px-6 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-8">
                 <button
                   type="button"
                   disabled={busy}
