@@ -254,7 +254,7 @@ export default function HomePage() {
       {/* =================================================================
           DESKTOP LAYOUT (>= 1024px) — Left Rail + Vertical Pillar + Canvas
          ================================================================= */}
-      <div className="hidden lg:grid lg:h-[100dvh] lg:min-h-[640px] lg:grid-cols-[185px_minmax(280px,31.5%)_1fr] xl:grid-cols-[215px_minmax(320px,32%)_1fr]">
+      <div className="hidden min-[900px]:grid min-[900px]:h-[100dvh] min-[900px]:min-h-[600px] min-[900px]:grid-cols-[170px_minmax(260px,32%)_1fr] xl:grid-cols-[215px_minmax(320px,32%)_1fr]">
         {/* Col 1: Left Navigation Rail */}
         <aside className="flex flex-col justify-between border-r border-[#E4E4E7] px-7 py-8 xl:px-9 xl:py-9">
           <Link
@@ -294,7 +294,7 @@ export default function HomePage() {
 
         {/* Col 2: Vertical Generative Wave Pillar */}
         <div className="relative h-full border-r border-[#E4E4E7] bg-[#FAFAFC]">
-          <ParametricWave lineCount={54} />
+          <ParametricWave lineCount={46} />
         </div>
 
         {/* Col 3: Main Editorial Canvas */}
@@ -366,7 +366,7 @@ export default function HomePage() {
       {/* =================================================================
           MOBILE & TABLET LAYOUT (< 1024px) — Asymmetric 68/32 Gallery Split
          ================================================================= */}
-      <div className="grid min-h-[100dvh] grid-cols-[67%_33%] sm:grid-cols-[62%_38%] lg:hidden">
+      <div className="grid min-h-[100dvh] grid-cols-[58%_42%] sm:grid-cols-[56%_44%] min-[900px]:hidden">
         {/* Left Architectural Column */}
         <div className="relative flex flex-col justify-between border-r border-[#E4E4E7]">
           {/* Top Brand Row */}
@@ -483,7 +483,7 @@ export default function HomePage() {
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 bottom-[101px] border-t border-[#E4E4E7]/70 sm:bottom-[115px]"
           />
-          <ParametricWave lineCount={42} className="relative z-10" />
+          <ParametricWave lineCount={36} className="relative z-10" />
         </div>
       </div>
 
