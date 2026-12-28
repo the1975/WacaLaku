@@ -3,7 +3,7 @@ import oktoberJson from "@/data/oktober_2026_summary.json";
 import septemberJson from "@/data/september_2026_summary.json";
 import type { AnalysisSummary, ComparisonSummary } from "@/core";
 
-const STORAGE_KEY = "wacalaku_workspace_v1";
+const STORAGE_KEY = "wacalaku_workspace_v2";
 
 export interface StoredWorkspace {
   isDemo: boolean;

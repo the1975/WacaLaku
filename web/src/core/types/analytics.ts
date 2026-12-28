@@ -61,12 +61,19 @@ export interface HeatmapCell {
   revenue: number;
 }
 
+export interface DailyActivityItem {
+  date: string; // YYYY-MM-DD
+  receiptCount: number;
+  revenue: number;
+}
+
 export interface TimePatternSummary {
   peakHour: number | null;
   quietWindow: QuietWindow | null;
   quietThreshold: number;
   hourlyDistribution: HourlyDistributionItem[];
   heatmap: HeatmapCell[];
+  dailyActivity?: DailyActivityItem[];
 }
 
 export type MenuQuadrant = "Bintang" | "Stabil" | "Potensial" | "Lambat";
@@ -114,6 +121,39 @@ export interface BundlingSummary {
   rescue: RescueBundle[];
 }
 
+export interface MenuOperationalStat {
+  menuName: string;
+  activeDays: number;
+  avgDailyQty: number;
+  weekdayAvgQty: number;
+  weekendAvgQty: number;
+  dailyQtyStdDev: number;
+  dailyQtyCv: number;
+  firstHalfQty: number;
+  secondHalfQty: number;
+  trendPct: number;
+  dayOfWeekQty: number[]; // panjang 7 (Sen..Min)
+  multiItemReceiptRatio: number;
+  avgReceiptValueWithItem: number;
+}
+
+export interface OperationalDiagnostics {
+  totalCalendarDays: number;
+  activeOperatingDays: number;
+  singleItemReceiptCount: number;
+  singleItemReceiptRatio: number;
+  weekdayAvgReceipts: number;
+  weekendAvgReceipts: number;
+  weekdayAvgRevenue: number;
+  weekendAvgRevenue: number;
+  weekdayAvgItemsPerReceipt: number;
+  weekendAvgItemsPerReceipt: number;
+  dailyRevenueMean: number;
+  dailyRevenueCv: number;
+  top3MenuRevenueShare: number;
+  menuStats: MenuOperationalStat[];
+}
+
 export interface AnalysisSummary {
   periodLabel: string;
   sourceFile: string;
@@ -122,6 +162,7 @@ export interface AnalysisSummary {
   timePattern: TimePatternSummary;
   menuMatrix: MenuMatrixSummary;
   bundling: BundlingSummary;
+  diagnostics?: OperationalDiagnostics;
 }
 
 export interface ComparisonDeltas {

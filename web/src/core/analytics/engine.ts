@@ -3,10 +3,13 @@ import type {
   AnalysisSummary,
   CleaningSummary,
   ComparisonSummary,
+  DailyActivityItem,
   HeatmapCell,
   HourlyDistributionItem,
   MenuMatrixItem,
+  MenuOperationalStat,
   MenuQuadrant,
+  OperationalDiagnostics,
   NormalizedTransactionRow,
   QuietWindow,
   RescueBundle,
@@ -152,7 +155,7 @@ export function analyzeTransactions(
   const receiptTotals = new Map<string, number>();
   const receiptQty = new Map<string, number>();
   const receiptBaskets = new Map<string, Set<string>>();
-  const receiptMeta = new Map<string, { dayIndex: number; hour: number }>();
+  const receiptMeta = new Map<string, { date: string; dayIndex: number; hour: number }>();
 
   const menuQty = new Map<string, number>();
   const menuRevenue = new Map<string, number>();
@@ -170,7 +173,7 @@ export function analyzeTransactions(
     basket.add(r.menuName);
 
     if (!receiptMeta.has(r.receiptId)) {
-      receiptMeta.set(r.receiptId, { dayIndex: r.dayIndex, hour: r.hour });
+      receiptMeta.set(r.receiptId, { date: r.date, dayIndex: r.dayIndex, hour: r.hour });
     }
 
     menuQty.set(r.menuName, (menuQty.get(r.menuName) ?? 0) + r.qty);
@@ -196,8 +199,10 @@ export function analyzeTransactions(
   const hourlyRevenue = new Map<number, number>();
   const heatmapCounts = new Map<string, number>();
   const heatmapRevenue = new Map<string, number>();
+  const dailyReceipts = new Map<string, number>();
+  const dailyRevenue = new Map<string, number>();
 
-  for (const [rid, { dayIndex, hour }] of receiptMeta.entries()) {
+  for (const [rid, { date, dayIndex, hour }] of receiptMeta.entries()) {
     const rev = receiptTotals.get(rid) ?? 0;
     hourlyReceipts.set(hour, (hourlyReceipts.get(hour) ?? 0) + 1);
     hourlyRevenue.set(hour, (hourlyRevenue.get(hour) ?? 0) + rev);
@@ -205,7 +210,20 @@ export function analyzeTransactions(
     const hmKey = `${dayIndex}:${hour}`;
     heatmapCounts.set(hmKey, (heatmapCounts.get(hmKey) ?? 0) + 1);
     heatmapRevenue.set(hmKey, (heatmapRevenue.get(hmKey) ?? 0) + rev);
+
+    if (date) {
+      dailyReceipts.set(date, (dailyReceipts.get(date) ?? 0) + 1);
+      dailyRevenue.set(date, (dailyRevenue.get(date) ?? 0) + rev);
+    }
   }
+
+  const dailyActivity: DailyActivityItem[] = Array.from(dailyReceipts.keys())
+    .sort(compareLex)
+    .map((date) => ({
+      date,
+      receiptCount: dailyReceipts.get(date) ?? 0,
+      revenue: roundTo(dailyRevenue.get(date) ?? 0, 2),
+    }));
 
   const activeHours = Array.from(hourlyReceipts.keys()).sort((a, b) => a - b);
   let totalHourlyCount = 0;
@@ -373,6 +391,235 @@ export function analyzeTransactions(
     });
   }
 
+  // Diagnostik operasional ringkas (untuk forecasting, ABC-XYZ, dan advisor)
+  const sortedDates = dailyActivity.map((d) => d.date);
+  const activeOperatingDays = sortedDates.length;
+
+  let totalCalendarDays = activeOperatingDays;
+  if (activeOperatingDays >= 2) {
+    const parseUtc = (iso: string) => {
+      const [y, m, d] = iso.split("-").map(Number);
+      return Date.UTC(y || 2026, (m || 1) - 1, d || 1);
+    };
+    const diffDays = Math.round(
+      (parseUtc(sortedDates[sortedDates.length - 1]) - parseUtc(sortedDates[0])) /
+        86400000
+    );
+    totalCalendarDays = Math.max(activeOperatingDays, diffDays + 1);
+  }
+
+  const dateToDayIndex = new Map<string, number>();
+  for (const meta of receiptMeta.values()) {
+    if (meta.date && !dateToDayIndex.has(meta.date)) {
+      dateToDayIndex.set(meta.date, meta.dayIndex);
+    }
+  }
+
+  let activeWeekdayCount = 0;
+  let activeWeekendCount = 0;
+  for (const d of sortedDates) {
+    const idx = dateToDayIndex.get(d) ?? 0;
+    if (idx <= 4) activeWeekdayCount += 1;
+    else activeWeekendCount += 1;
+  }
+
+  let singleItemReceiptCount = 0;
+  let weekdayReceiptsSum = 0;
+  let weekendReceiptsSum = 0;
+  let weekdayRevenueSum = 0;
+  let weekendRevenueSum = 0;
+  let weekdayItemsSum = 0;
+  let weekendItemsSum = 0;
+
+  for (const [rid, meta] of receiptMeta.entries()) {
+    const qty = receiptQty.get(rid) ?? 0;
+    const rev = receiptTotals.get(rid) ?? 0;
+    const basketSize = receiptBaskets.get(rid)?.size ?? 0;
+    if (qty <= 1 && basketSize <= 1) singleItemReceiptCount += 1;
+
+    if (meta.dayIndex <= 4) {
+      weekdayReceiptsSum += 1;
+      weekdayRevenueSum += rev;
+      weekdayItemsSum += qty;
+    } else {
+      weekendReceiptsSum += 1;
+      weekendRevenueSum += rev;
+      weekendItemsSum += qty;
+    }
+  }
+
+  const dailyRevenues = dailyActivity.map((d) => d.revenue);
+  const dailyRevenueMean =
+    dailyRevenues.length > 0
+      ? dailyRevenues.reduce((acc, v) => acc + v, 0) / dailyRevenues.length
+      : 0;
+  const dailyRevenueVariance =
+    dailyRevenues.length > 0
+      ? dailyRevenues.reduce((acc, v) => acc + (v - dailyRevenueMean) ** 2, 0) /
+        dailyRevenues.length
+      : 0;
+  const dailyRevenueCv =
+    dailyRevenueMean > 0 ? Math.sqrt(dailyRevenueVariance) / dailyRevenueMean : 0;
+
+  const sortedRevs = Array.from(menuRevenue.values()).sort((a, b) => b - a);
+  const top3Rev = sortedRevs.slice(0, 3).reduce((acc, v) => acc + v, 0);
+  const top3MenuRevenueShare = totalRevenue > 0 ? top3Rev / totalRevenue : 0;
+
+  const menuDateQty = new Map<string, Map<string, number>>();
+  const menuDowQty = new Map<string, number[]>();
+  for (const r of rows) {
+    let dMap = menuDateQty.get(r.menuName);
+    if (!dMap) {
+      dMap = new Map<string, number>();
+      menuDateQty.set(r.menuName, dMap);
+    }
+    if (r.date) {
+      dMap.set(r.date, (dMap.get(r.date) ?? 0) + r.qty);
+    }
+
+    let dowArr = menuDowQty.get(r.menuName);
+    if (!dowArr) {
+      dowArr = [0, 0, 0, 0, 0, 0, 0];
+      menuDowQty.set(r.menuName, dowArr);
+    }
+    if (r.dayIndex >= 0 && r.dayIndex <= 6) {
+      dowArr[r.dayIndex] += r.qty;
+    }
+  }
+
+  const menuReceiptTotalCount = new Map<string, number>();
+  const menuMultiReceiptCount = new Map<string, number>();
+  const menuReceiptValSum = new Map<string, number>();
+  for (const [rid, basket] of receiptBaskets.entries()) {
+    const rTotal = receiptTotals.get(rid) ?? 0;
+    const rQty = receiptQty.get(rid) ?? 0;
+    const isMulti = basket.size >= 2 || rQty >= 2;
+    for (const itemName of basket) {
+      menuReceiptTotalCount.set(
+        itemName,
+        (menuReceiptTotalCount.get(itemName) ?? 0) + 1
+      );
+      if (isMulti) {
+        menuMultiReceiptCount.set(
+          itemName,
+          (menuMultiReceiptCount.get(itemName) ?? 0) + 1
+        );
+      }
+      menuReceiptValSum.set(
+        itemName,
+        (menuReceiptValSum.get(itemName) ?? 0) + rTotal
+      );
+    }
+  }
+
+  const splitIdx = Math.floor(sortedDates.length / 2);
+  const firstHalfSet = new Set(sortedDates.slice(0, splitIdx));
+  const firstHalfLen = splitIdx;
+  const secondHalfLen = sortedDates.length - splitIdx;
+
+  const menuStats: MenuOperationalStat[] = sortedMenuNames.map((name) => {
+    const totalQ = menuQty.get(name) ?? 0;
+    const dMap = menuDateQty.get(name) ?? new Map<string, number>();
+    const dowArr = menuDowQty.get(name) ?? [0, 0, 0, 0, 0, 0, 0];
+
+    const activeDays = dMap.size;
+    const avgDailyQty =
+      activeOperatingDays > 0 ? totalQ / activeOperatingDays : 0;
+
+    let varianceSum = 0;
+    let firstHalfQty = 0;
+    let secondHalfQty = 0;
+    for (const d of sortedDates) {
+      const q = dMap.get(d) ?? 0;
+      varianceSum += (q - avgDailyQty) ** 2;
+      if (sortedDates.length >= 2) {
+        if (firstHalfSet.has(d)) firstHalfQty += q;
+        else secondHalfQty += q;
+      }
+    }
+    if (sortedDates.length < 2) {
+      firstHalfQty = totalQ;
+      secondHalfQty = 0;
+    }
+
+    const stdDev =
+      activeOperatingDays > 0 ? Math.sqrt(varianceSum / activeOperatingDays) : 0;
+    const cv = avgDailyQty > 0 ? stdDev / avgDailyQty : 0;
+
+    let trendPct = 0;
+    if (sortedDates.length >= 2 && firstHalfLen > 0 && secondHalfLen > 0) {
+      const firstRate = firstHalfQty / firstHalfLen;
+      const secondRate = secondHalfQty / secondHalfLen;
+      trendPct =
+        firstRate > 0
+          ? ((secondRate - firstRate) / firstRate) * 100
+          : secondRate > 0
+            ? 100
+            : 0;
+    }
+
+    const wdQty = dowArr[0] + dowArr[1] + dowArr[2] + dowArr[3] + dowArr[4];
+    const weQty = dowArr[5] + dowArr[6];
+    const weekdayAvgQty = activeWeekdayCount > 0 ? wdQty / activeWeekdayCount : 0;
+    const weekendAvgQty = activeWeekendCount > 0 ? weQty / activeWeekendCount : 0;
+
+    const rCount = menuReceiptTotalCount.get(name) ?? 0;
+    const multiCount = menuMultiReceiptCount.get(name) ?? 0;
+    const valSum = menuReceiptValSum.get(name) ?? 0;
+
+    return {
+      menuName: name,
+      activeDays,
+      avgDailyQty: roundTo(avgDailyQty, 3),
+      weekdayAvgQty: roundTo(weekdayAvgQty, 3),
+      weekendAvgQty: roundTo(weekendAvgQty, 3),
+      dailyQtyStdDev: roundTo(stdDev, 3),
+      dailyQtyCv: roundTo(cv, 3),
+      firstHalfQty,
+      secondHalfQty,
+      trendPct: roundTo(trendPct, 2),
+      dayOfWeekQty: dowArr.map((v) => roundTo(v, 2)),
+      multiItemReceiptRatio: rCount > 0 ? roundTo(multiCount / rCount, 4) : 0,
+      avgReceiptValueWithItem: rCount > 0 ? roundTo(valSum / rCount, 2) : 0,
+    };
+  });
+
+  const diagnostics: OperationalDiagnostics = {
+    totalCalendarDays,
+    activeOperatingDays,
+    singleItemReceiptCount,
+    singleItemReceiptRatio:
+      totalReceipts > 0 ? roundTo(singleItemReceiptCount / totalReceipts, 4) : 0,
+    weekdayAvgReceipts:
+      activeWeekdayCount > 0
+        ? roundTo(weekdayReceiptsSum / activeWeekdayCount, 2)
+        : 0,
+    weekendAvgReceipts:
+      activeWeekendCount > 0
+        ? roundTo(weekendReceiptsSum / activeWeekendCount, 2)
+        : 0,
+    weekdayAvgRevenue:
+      activeWeekdayCount > 0
+        ? roundTo(weekdayRevenueSum / activeWeekdayCount, 2)
+        : 0,
+    weekendAvgRevenue:
+      activeWeekendCount > 0
+        ? roundTo(weekendRevenueSum / activeWeekendCount, 2)
+        : 0,
+    weekdayAvgItemsPerReceipt:
+      weekdayReceiptsSum > 0
+        ? roundTo(weekdayItemsSum / weekdayReceiptsSum, 2)
+        : 0,
+    weekendAvgItemsPerReceipt:
+      weekendReceiptsSum > 0
+        ? roundTo(weekendItemsSum / weekendReceiptsSum, 2)
+        : 0,
+    dailyRevenueMean: roundTo(dailyRevenueMean, 2),
+    dailyRevenueCv: roundTo(dailyRevenueCv, 4),
+    top3MenuRevenueShare: roundTo(top3MenuRevenueShare, 4),
+    menuStats,
+  };
+
   return {
     periodLabel: options.periodLabel,
     sourceFile: options.sourceFile,
@@ -391,6 +638,7 @@ export function analyzeTransactions(
       quietThreshold: roundTo(quietThreshold, 2),
       hourlyDistribution,
       heatmap,
+      dailyActivity,
     },
     menuMatrix: {
       medianQty,
@@ -402,6 +650,7 @@ export function analyzeTransactions(
       strengthen,
       rescue,
     },
+    diagnostics,
   };
 }
 

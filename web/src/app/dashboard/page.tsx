@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { signIn, signOut, useSession } from "next-auth/react";
 import { toast } from "sonner";
-import type { ColumnMapping } from "@/core";
+import type { ColumnMapping, PdfExportSelection } from "@/core";
 import { computeComparison } from "@/core";
 import { ColumnMappingModal } from "@/components/column-mapping-modal";
 import { BundlingFeaturedCard } from "@/components/dashboard/bundling-featured-card";
@@ -15,6 +15,7 @@ import { KpiRow } from "@/components/dashboard/kpi-row";
 import { ReportsArchiveModal } from "@/components/dashboard/reports-archive-modal";
 import { SaveReportModal } from "@/components/dashboard/save-report-modal";
 import { TimePatternTab } from "@/components/dashboard/time-pattern-tab";
+import { ExportPdfModal } from "@/components/dashboard/export-pdf-modal";
 import type { DashboardTab } from "@/components/dashboard/types";
 import { useAuthConfig } from "@/components/providers";
 import {
@@ -49,6 +50,8 @@ export default function DashboardPage() {
   const [workspace, setWorkspace] = useState<StoredWorkspace | null>(null);
   const [activeTab, setActiveTab] = useState<DashboardTab>("ringkasan");
   const [animateIntro, setAnimateIntro] = useState(true);
+  const [grossMarginPct, setGrossMarginPct] = useState(50);
+  const [forecastHorizonDays, setForecastHorizonDays] = useState<7 | 14>(14);
 
   const [uploadTarget, setUploadTarget] = useState<UploadTarget>("current");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -58,6 +61,8 @@ export default function DashboardPage() {
 
   const [saveModalOpen, setSaveModalOpen] = useState(false);
   const [isSavingReport, setIsSavingReport] = useState(false);
+  const [pdfModalOpen, setPdfModalOpen] = useState(false);
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
 
   const [archiveModalOpen, setArchiveModalOpen] = useState(false);
   const [archivedReports, setArchivedReports] = useState<SavedReportRecord[]>([]);
@@ -312,18 +317,7 @@ export default function DashboardPage() {
         onUploadClick={() => openFilePicker("current")}
         onSaveClick={() => setSaveModalOpen(true)}
         onArchiveClick={handleOpenArchive}
-        onExportPdfClick={async () => {
-          const toastId = toast.loading("Menyiapkan laporan PDF A4...");
-          try {
-            const fileName = await exportAnalysisPdf(current, comparison);
-            toast.success(`PDF tersimpan · ${fileName}`, { id: toastId });
-          } catch (err) {
-            toast.error(
-              err instanceof Error ? err.message : "Gagal membuat laporan PDF.",
-              { id: toastId }
-            );
-          }
-        }}
+        onExportPdfClick={() => setPdfModalOpen(true)}
         onSignInClick={handleSignIn}
         onSignOutClick={handleSignOut}
       />
@@ -366,15 +360,18 @@ export default function DashboardPage() {
 
         {activeTab === "bundling" && (
           <BundlingTab
-            bundling={current.bundling}
-            quietWindow={current.timePattern.quietWindow}
+            summary={current}
+            comparison={comparison}
+            grossMarginPct={grossMarginPct}
+            onGrossMarginChange={setGrossMarginPct}
           />
         )}
 
         {activeTab === "pola" && (
           <TimePatternTab
-            timePattern={current.timePattern}
-            menuMatrix={current.menuMatrix}
+            summary={current}
+            forecastHorizonDays={forecastHorizonDays}
+            onHorizonChange={setForecastHorizonDays}
           />
         )}
 
@@ -396,6 +393,38 @@ export default function DashboardPage() {
         isSubmitting={isAnalyzing}
         onClose={() => setModalOpen(false)}
         onConfirm={handleConfirmMapping}
+      />
+
+      <ExportPdfModal
+        open={pdfModalOpen}
+        periodLabel={current.periodLabel}
+        grossMarginPct={grossMarginPct}
+        forecastHorizonDays={forecastHorizonDays}
+        isExporting={isExportingPdf}
+        hasProAccess={true}
+        onGrossMarginChange={setGrossMarginPct}
+        onHorizonChange={setForecastHorizonDays}
+        onClose={() => setPdfModalOpen(false)}
+        onExport={async (selection: PdfExportSelection) => {
+          setIsExportingPdf(true);
+          const toastId = toast.loading("Menyusun laporan konsultan PDF A4...");
+          try {
+            const fileName = await exportAnalysisPdf(
+              current,
+              comparison,
+              selection
+            );
+            setPdfModalOpen(false);
+            toast.success(`PDF tersimpan · ${fileName}`, { id: toastId });
+          } catch (err) {
+            toast.error(
+              err instanceof Error ? err.message : "Gagal membuat laporan PDF.",
+              { id: toastId }
+            );
+          } finally {
+            setIsExportingPdf(false);
+          }
+        }}
       />
 
       <SaveReportModal
