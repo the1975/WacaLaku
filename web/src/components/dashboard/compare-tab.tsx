@@ -1,5 +1,6 @@
 "use client";
 
+import { CardCrosshairs } from "./card-crosshairs";
 import { useMemo, useState } from "react";
 import { ArrowLeftRight, Sparkles, Upload } from "lucide-react";
 import {
@@ -115,7 +116,8 @@ export function CompareTab({
 
   if (!periodA || !periodB || !comparison) {
     return (
-      <section className="bento-card mx-auto max-w-xl p-6 text-center lg:p-8">
+      <section className="relative bento-card mx-auto max-w-xl p-6 text-center lg:p-8">
+      <CardCrosshairs />
         <h2 className="text-base font-semibold text-[#141519]">
           Bandingkan 2 Periode Transaksi
         </h2>
@@ -164,7 +166,8 @@ export function CompareTab({
     <div className="space-y-3.5 md:space-y-4 lg:space-y-5">
       {/* Baris Atas: 5/7 di Desktop, Vertikal di Mobile/Tablet Portrait */}
       <div className="grid grid-cols-1 gap-3.5 md:gap-4 lg:grid-cols-12 lg:gap-5">
-        <section className="bento-card-dark flex h-full flex-col justify-between p-4 md:p-6 lg:col-span-5">
+        <section className="relative bento-card-dark flex h-full flex-col justify-between p-4 md:p-6 lg:col-span-5">
+      <CardCrosshairs />
           <div>
             <div className="flex items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5 text-xs">
@@ -261,7 +264,8 @@ export function CompareTab({
           </div>
         </section>
 
-        <section className="bento-card flex h-full flex-col justify-between p-4 md:p-6 lg:col-span-7">
+        <section className="relative bento-card flex h-full flex-col justify-between p-4 md:p-6 lg:col-span-7">
+      <CardCrosshairs />
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-sm font-semibold text-[#141519] md:text-base">
               Perbandingan Pola Jam
@@ -335,7 +339,8 @@ export function CompareTab({
       </div>
 
       {/* Baris Bawah: Perubahan Lainnya (2 kolom sejajar di Tablet/Desktop) */}
-      <section className="bento-card p-4 md:p-6">
+      <section className="relative bento-card p-4 md:p-6">
+      <CardCrosshairs />
         <h3 className="text-sm font-semibold text-[#141519] md:text-base">
           Perubahan Lainnya
         </h3>

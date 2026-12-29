@@ -1,5 +1,6 @@
 "use client";
 
+import { CardCrosshairs } from "./card-crosshairs";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronLeft, ChevronRight, HelpCircle } from "lucide-react";
@@ -364,7 +365,8 @@ export function TimePatternTab({
     <div className="space-y-3.5 md:space-y-4 lg:space-y-5">
       {/* Baris Atas: Jam Puncak/Sepi + Kalender Aktivitas */}
       <div className="grid grid-cols-1 gap-3.5 md:gap-4 lg:grid-cols-12 lg:items-stretch lg:gap-5">
-        <section className="bento-card-dark grid grid-cols-2 divide-x divide-white/10 p-4 md:p-5 lg:col-span-4 lg:flex lg:flex-col lg:justify-between lg:divide-x-0 lg:divide-y">
+        <section className="relative bento-card-dark grid grid-cols-2 divide-x divide-white/10 p-4 md:p-5 lg:col-span-4 lg:flex lg:flex-col lg:justify-between lg:divide-x-0 lg:divide-y">
+      <CardCrosshairs />
           <div className="pr-3 lg:pb-4 lg:pr-0">
             <p className="text-[11px] font-medium text-slate-400 sm:text-xs">
               Jam Puncak
@@ -391,7 +393,8 @@ export function TimePatternTab({
         </section>
 
         {/* Kartu Kalender Aktivitas (Tahun ala GitHub / Bulan / Per Jam) */}
-        <section className="bento-card flex flex-col justify-between p-4 md:p-5 lg:col-span-8">
+        <section className="relative bento-card flex flex-col justify-between p-4 md:p-5 lg:col-span-8">
+      <CardCrosshairs />
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -761,7 +764,8 @@ export function TimePatternTab({
       </div>
 
       {/* Baris Bawah: Menu Matrix */}
-      <section className="bento-card p-4 md:p-6">
+      <section className="relative bento-card p-4 md:p-6">
+      <CardCrosshairs />
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-1.5">
             <h2 className="text-sm font-semibold text-[#141519] md:text-base">

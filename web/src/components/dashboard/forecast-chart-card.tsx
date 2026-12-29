@@ -1,5 +1,6 @@
 "use client";
 
+import { CardCrosshairs } from "./card-crosshairs";
 import { memo, useMemo, useState } from "react";
 import {
   Area,
@@ -198,7 +199,8 @@ export const ForecastChartCard = memo(function ForecastChartCard({
   );
 
   return (
-    <section className="bento-card p-4 md:p-6">
+    <section className="relative bento-card p-4 md:p-6">
+      <CardCrosshairs />
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">

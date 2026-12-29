@@ -1,5 +1,6 @@
 "use client";
 
+import { CardCrosshairs } from "./card-crosshairs";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
@@ -281,7 +282,8 @@ export function BundlingTab({
   return (
     <div className="space-y-3.5 pb-6 md:space-y-4 md:pb-0">
       {/* Strip Ringkasan Padat (Tanpa Tembok Teks) + Slider Margin 1 Baris */}
-      <section className="bento-card p-3.5 md:p-4">
+      <section className="relative bento-card p-3.5 md:p-4">
+      <CardCrosshairs />
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1 rounded-[2px] bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-brand">
             <Sparkles className="h-3 w-3" />
@@ -445,7 +447,8 @@ export function BundlingTab({
           </div>
 
           {!activeItem || !activePromo ? (
-            <div className="bento-card p-6 text-center">
+            <div className="relative bento-card p-6 text-center">
+      <CardCrosshairs />
               <p className="text-sm font-semibold text-[#141519]">
                 {bundleMode === "strengthen"
                   ? "Belum ada pasangan MBA memenuhi ambang minimum."
@@ -457,8 +460,9 @@ export function BundlingTab({
               {/* Simulator Gelap Ringkas */}
               <section
                 ref={simulatorRef}
-                className="bento-card-dark flex scroll-mt-20 flex-col justify-between p-4 lg:col-span-6 lg:p-5"
+                className="relative bento-card-dark flex scroll-mt-20 flex-col justify-between p-4 lg:col-span-6 lg:p-5"
               >
+      <CardCrosshairs />
                 <div className="space-y-3.5">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-1.5">
@@ -677,7 +681,8 @@ export function BundlingTab({
               {/* Kolom Kanan: Pasangan Lainnya + Batas Diskon Aman */}
               <div className="space-y-3.5 lg:col-span-6">
                 {otherItems.length > 0 && (
-                  <section className="bento-card p-4 lg:p-5">
+                  <section className="relative bento-card p-4 lg:p-5">
+      <CardCrosshairs />
                     <div className="flex items-center justify-between gap-2">
                       <div>
                         <h3 className="text-sm font-semibold text-[#141519]">
@@ -728,7 +733,8 @@ export function BundlingTab({
                   </section>
                 )}
 
-                <section className="bento-card p-4 lg:p-5">
+                <section className="relative bento-card p-4 lg:p-5">
+      <CardCrosshairs />
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="text-sm font-semibold text-[#141519]">
                       Batas Diskon Aman
@@ -823,7 +829,8 @@ export function BundlingTab({
           {/* 5 Indikator Kesehatan Ringkas */}
           <section className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
             {report.indicators.map((ind) => (
-              <div key={ind.id} className="bento-card p-3">
+              <div key={ind.id} className="relative bento-card p-3">
+      <CardCrosshairs />
                 <div className="flex items-center justify-between gap-1">
                   <span className="truncate text-[11px] font-medium text-slate-500">
                     {ind.label}
@@ -850,8 +857,9 @@ export function BundlingTab({
               return (
                 <article
                   key={rec.id}
-                  className="bento-card flex flex-col justify-between p-4"
+                  className="relative bento-card flex flex-col justify-between p-4"
                 >
+      <CardCrosshairs />
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
                       <span
@@ -1029,7 +1037,8 @@ export function BundlingTab({
       {/* SUB-TAB 3: STOK ABC-XYZ & EVALUASI MENU (BERSIH 2 BARIS DI HP)    */}
       {/* ================================================================= */}
       {subTab === "stock" && (
-        <section className="bento-card p-4 md:p-5">
+        <section className="relative bento-card p-4 md:p-5">
+      <CardCrosshairs />
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div>
               <h3 className="text-sm font-semibold text-[#141519] md:text-base">
