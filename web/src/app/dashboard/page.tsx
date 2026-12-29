@@ -306,7 +306,7 @@ export default function DashboardPage() {
   const { current, baseline, comparison, isDemo } = workspace;
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-swiss-grid">
       <DashboardNav
         activeTab={activeTab}
         onTabChange={setActiveTab}

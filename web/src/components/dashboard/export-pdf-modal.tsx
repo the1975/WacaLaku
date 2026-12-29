@@ -139,17 +139,17 @@ export function ExportPdfModal({
             exit={{ opacity: 0, y: 10, scale: 0.98 }}
             transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[88vh] w-full max-w-xl flex-col overflow-hidden rounded-t-2xl border border-slate-200/80 bg-white shadow-bento-dark sm:rounded-2xl"
+            className="flex max-h-[88vh] w-full max-w-xl flex-col overflow-hidden rounded-t-2xl border border-slate-200/80 bg-white shadow-bento-dark sm:rounded-[3px]"
           >
             {/* Header */}
             <div className="flex items-start justify-between gap-3 border-b border-slate-200/80 px-5 py-4">
               <div>
-                <h2 className="text-base font-bold text-[#181C24]">
+                <h2 className="text-base font-bold text-[#141519]">
                   Kustomisasi Laporan PDF
                 </h2>
                 <p className="mt-0.5 text-xs text-slate-500">
                   Pilih modul analisis konsultan untuk periode{" "}
-                  <strong className="text-[#181C24]">{periodLabel}</strong>.
+                  <strong className="text-[#141519]">{periodLabel}</strong>.
                 </p>
               </div>
               <button
@@ -157,7 +157,7 @@ export function ExportPdfModal({
                 disabled={isExporting}
                 onClick={onClose}
                 aria-label="Tutup modal export PDF"
-                className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-graphite disabled:opacity-50"
+                className="rounded-[2px] p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-graphite disabled:opacity-50"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -173,33 +173,33 @@ export function ExportPdfModal({
                 <button
                   type="button"
                   onClick={() => applyPreset("all")}
-                  className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-brand/40 hover:text-brand"
+                  className="rounded-[2px] border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-brand/40 hover:text-brand"
                 >
                   Konsultan Lengkap
                 </button>
                 <button
                   type="button"
                   onClick={() => applyPreset("free")}
-                  className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-brand/40 hover:text-brand"
+                  className="rounded-[2px] border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-brand/40 hover:text-brand"
                 >
                   Ringkas (Dasar)
                 </button>
                 <button
                   type="button"
                   onClick={() => applyPreset("ops")}
-                  className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-brand/40 hover:text-brand"
+                  className="rounded-[2px] border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:border-brand/40 hover:text-brand"
                 >
                   Fokus Stok &amp; Prediksi
                 </button>
               </div>
 
               {/* Parameter Asumsi Laporan */}
-              <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200/80 bg-slate-50/80 p-3 sm:grid-cols-12 sm:items-center">
+              <div className="grid grid-cols-1 gap-3 rounded-[3px] border border-slate-200/80 bg-slate-50/80 p-3 sm:grid-cols-12 sm:items-center">
                 <div className="sm:col-span-7">
                   <div className="flex items-center justify-between text-xs">
                     <label
                       htmlFor="pdf-margin-slider"
-                      className="font-semibold text-[#181C24]"
+                      className="font-semibold text-[#141519]"
                     >
                       Asumsi Margin Kotor
                     </label>
@@ -219,16 +219,16 @@ export function ExportPdfModal({
                     }
                     className="wacalaku-slider mt-2 w-full"
                     style={{
-                      background: `linear-gradient(to right, #4F46E5 0%, #4F46E5 ${marginProgress}%, #CBD5E1 ${marginProgress}%, #CBD5E1 100%)`,
+                      background: `linear-gradient(to right, #7C3AED 0%, #7C3AED ${marginProgress}%, #CBD5E1 ${marginProgress}%, #CBD5E1 100%)`,
                     }}
                   />
                 </div>
 
                 <div className="sm:col-span-5 sm:border-l sm:border-slate-200/80 sm:pl-3">
-                  <p className="text-[11px] font-semibold text-[#181C24]">
+                  <p className="text-[11px] font-semibold text-[#141519]">
                     Horizon Proyeksi
                   </p>
-                  <div className="mt-1.5 inline-flex w-full rounded-lg border border-slate-200 bg-white p-0.5">
+                  <div className="mt-1.5 inline-flex w-full rounded-[2px] border border-slate-200 bg-white p-0.5">
                     {([7, 14] as const).map((days) => (
                       <button
                         key={days}
@@ -238,7 +238,7 @@ export function ExportPdfModal({
                           "flex-1 rounded-md py-1 text-[11px] font-semibold transition tabular-nums",
                           forecastHorizonDays === days
                             ? "bg-graphite text-white"
-                            : "text-slate-600 hover:text-[#181C24]"
+                            : "text-slate-600 hover:text-[#141519]"
                         )}
                       >
                         {days} Hari
@@ -262,7 +262,7 @@ export function ExportPdfModal({
                         type="button"
                         onClick={() => toggleSection(item.id, item.tier)}
                         className={cn(
-                          "flex w-full items-start gap-3 rounded-xl border p-3 text-left transition",
+                          "flex w-full items-start gap-3 rounded-[3px] border p-3 text-left transition",
                           checked
                             ? "border-brand/40 bg-brand-soft/35"
                             : "border-slate-200/80 bg-white hover:bg-slate-50"
@@ -279,7 +279,7 @@ export function ExportPdfModal({
                           {checked && <Check className="h-3 w-3" />}
                         </span>
                         <div className="min-w-0 flex-1">
-                          <p className="text-xs font-semibold text-[#181C24]">
+                          <p className="text-xs font-semibold text-[#141519]">
                             {item.label}
                           </p>
                           <p className="mt-0.5 text-[11px] text-slate-500">
@@ -299,7 +299,7 @@ export function ExportPdfModal({
                     <Crown className="h-3.5 w-3.5" />
                     <span>Modul Konsultan Bisnis (Pro)</span>
                   </p>
-                  <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[10px] font-semibold text-brand">
+                  <span className="rounded-[2px] bg-brand-soft px-2 py-0.5 text-[10px] font-semibold text-brand">
                     {hasProAccess ? "Akses Preview Aktif" : "Perlu Langganan"}
                   </span>
                 </div>
@@ -314,7 +314,7 @@ export function ExportPdfModal({
                         type="button"
                         onClick={() => toggleSection(item.id, item.tier)}
                         className={cn(
-                          "flex w-full items-start gap-3 rounded-xl border p-3 text-left transition",
+                          "flex w-full items-start gap-3 rounded-[3px] border p-3 text-left transition",
                           locked
                             ? "cursor-not-allowed border-slate-200/70 bg-slate-50/70 opacity-75"
                             : checked
@@ -340,7 +340,7 @@ export function ExportPdfModal({
                         </span>
                         <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-1.5">
-                            <p className="text-xs font-semibold text-[#181C24]">
+                            <p className="text-xs font-semibold text-[#141519]">
                               {item.label}
                             </p>
                             <span className="rounded bg-indigo-50 px-1.5 py-0.5 text-[9px] font-bold uppercase text-indigo-700">
@@ -361,7 +361,7 @@ export function ExportPdfModal({
             {/* Footer */}
             <div className="flex items-center justify-between gap-3 border-t border-slate-200/80 bg-slate-50/70 px-5 py-3.5">
               <p className="text-xs text-slate-600 tabular-nums">
-                <strong className="text-[#181C24]">{selectedCount}</strong> dari{" "}
+                <strong className="text-[#141519]">{selectedCount}</strong> dari{" "}
                 {PDF_SECTION_CATALOG.length} modul dipilih
               </p>
 
@@ -370,7 +370,7 @@ export function ExportPdfModal({
                   type="button"
                   disabled={isExporting}
                   onClick={onClose}
-                  className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+                  className="rounded-[3px] border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
                 >
                   Batal
                 </button>
@@ -384,7 +384,7 @@ export function ExportPdfModal({
                       forecastHorizonDays,
                     })
                   }
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-graphite px-4 py-2 text-xs font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-[3px] bg-graphite px-4 py-2 text-xs font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <FileDown className="h-3.5 w-3.5" />
                   <span>

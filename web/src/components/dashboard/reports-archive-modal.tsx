@@ -82,12 +82,12 @@ export function ReportsArchiveModal({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 14, scale: 0.98 }}
             transition={{ type: "spring", stiffness: 420, damping: 34 }}
-            className="flex max-h-[85vh] w-full max-w-xl flex-col overflow-hidden rounded-t-2xl border border-slate-200/80 bg-white/95 shadow-bento-dark backdrop-blur-xl sm:rounded-2xl"
+            className="flex max-h-[85vh] w-full max-w-xl flex-col overflow-hidden rounded-t-2xl border border-slate-200/80 bg-white/95 shadow-bento-dark backdrop-blur-xl sm:rounded-[3px]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-slate-200/80 px-5 py-4">
               <div className="flex items-center gap-2">
-                <h2 className="text-base font-semibold text-[#181C24]">
+                <h2 className="text-base font-semibold text-[#141519]">
                   Arsip Laporan
                 </h2>
                 {isAuthenticated && (
@@ -96,7 +96,7 @@ export function ReportsArchiveModal({
                     onClick={onRefresh}
                     disabled={isLoading}
                     aria-label="Muat ulang arsip"
-                    className="rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-graphite disabled:opacity-50"
+                    className="rounded-[2px] p-1 text-slate-400 transition hover:bg-slate-100 hover:text-graphite disabled:opacity-50"
                   >
                     <RefreshCw
                       className={`h-3.5 w-3.5 ${isLoading ? "animate-spin" : ""}`}
@@ -108,7 +108,7 @@ export function ReportsArchiveModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Tutup modal"
-                className="rounded-xl p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-graphite"
+                className="rounded-[3px] p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-graphite"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -122,7 +122,7 @@ export function ReportsArchiveModal({
                     pernah kamu simpan.
                   </p>
                   {!authEnabled && (
-                    <p className="rounded-xl border border-brand/20 bg-brand-soft px-3 py-2 text-xs text-brand">
+                    <p className="rounded-[3px] border border-brand/20 bg-brand-soft px-3 py-2 text-xs text-brand">
                       Konfigurasi Google OAuth &amp; Neon di <code>.env.local</code>{" "}
                       dibutuhkan untuk arsip cloud.
                     </p>
@@ -130,7 +130,7 @@ export function ReportsArchiveModal({
                   <button
                     type="button"
                     onClick={onSignIn}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-graphite px-4 py-2 text-xs font-semibold text-white transition hover:bg-graphite-hover"
+                    className="inline-flex items-center gap-1.5 rounded-[3px] bg-graphite px-4 py-2 text-xs font-semibold text-white transition hover:bg-graphite-hover"
                   >
                     <LogIn className="h-3.5 w-3.5" />
                     Masuk Google
@@ -141,13 +141,13 @@ export function ReportsArchiveModal({
                   {Array.from({ length: 3 }).map((_, idx) => (
                     <div
                       key={idx}
-                      className="h-20 animate-pulse rounded-xl border border-slate-200/70 bg-slate-50"
+                      className="h-20 animate-pulse rounded-[3px] border border-slate-200/70 bg-slate-50"
                     />
                   ))}
                 </div>
               ) : reports.length === 0 ? (
                 <div className="py-8 text-center">
-                  <p className="text-sm font-semibold text-[#181C24]">
+                  <p className="text-sm font-semibold text-[#141519]">
                     Belum ada laporan tersimpan
                   </p>
                   <p className="mt-1 text-xs text-slate-500">
@@ -165,11 +165,11 @@ export function ReportsArchiveModal({
                     return (
                       <div
                         key={report.id}
-                        className="rounded-xl border border-slate-200/80 bg-white p-3.5 transition hover:border-slate-300"
+                        className="rounded-[3px] border border-slate-200/80 bg-white p-3.5 transition hover:border-slate-300"
                       >
                         <div className="flex flex-wrap items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <p className="truncate text-sm font-semibold text-[#181C24]">
+                            <p className="truncate text-sm font-semibold text-[#141519]">
                               {report.label}
                             </p>
                             <p className="mt-0.5 text-xs text-slate-500 tabular-nums">
@@ -188,7 +188,7 @@ export function ReportsArchiveModal({
                             <button
                               type="button"
                               onClick={() => onOpenReport(report)}
-                              className="inline-flex items-center gap-1 rounded-lg bg-brand px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-hover"
+                              className="inline-flex items-center gap-1 rounded-[2px] bg-brand px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-hover"
                             >
                               <FolderOpen className="h-3.5 w-3.5" />
                               Buka
@@ -196,7 +196,7 @@ export function ReportsArchiveModal({
                             <button
                               type="button"
                               onClick={() => onCompareReport(report)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-graphite transition hover:bg-slate-50"
+                              className="inline-flex items-center gap-1 rounded-[2px] border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-graphite transition hover:bg-slate-50"
                             >
                               <ArrowLeftRight className="h-3.5 w-3.5" />
                               Bandingkan
@@ -209,7 +209,7 @@ export function ReportsArchiveModal({
                                 type="button"
                                 disabled={isDeleting}
                                 onClick={() => setConfirmDeleteId(null)}
-                                className="rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-50"
+                                className="rounded-[2px] border border-slate-200 px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-50"
                               >
                                 Batal
                               </button>
@@ -217,7 +217,7 @@ export function ReportsArchiveModal({
                                 type="button"
                                 disabled={isDeleting}
                                 onClick={() => onDeleteReport(report.id)}
-                                className="rounded-lg bg-delta-neg px-2.5 py-1 text-[11px] font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
+                                className="rounded-[2px] bg-delta-neg px-2.5 py-1 text-[11px] font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
                               >
                                 {isDeleting ? "Menghapus..." : "Ya, Hapus"}
                               </button>
@@ -228,7 +228,7 @@ export function ReportsArchiveModal({
                               disabled={isDeleting}
                               onClick={() => setConfirmDeleteId(report.id)}
                               aria-label={`Hapus ${report.label}`}
-                              className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-medium text-slate-400 transition hover:bg-rose-50 hover:text-delta-neg"
+                              className="inline-flex items-center gap-1 rounded-[2px] px-2 py-1.5 text-xs font-medium text-slate-400 transition hover:bg-rose-50 hover:text-delta-neg"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>

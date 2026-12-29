@@ -35,10 +35,10 @@ const QUADRANT_BADGE_STYLES: Record<MenuQuadrant, string> = {
 
 const HEATMAP_LEVELS = [
   "bg-slate-100/90",
-  "bg-[#EEF2FF]",
+  "bg-[#F5F3FF]",
   "bg-[#C7D2FE]",
   "bg-[#818CF8]",
-  "bg-[#4F46E5]",
+  "bg-[#7C3AED]",
 ] as const;
 
 const DAY_NAMES = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"] as const;
@@ -372,7 +372,7 @@ export function TimePatternTab({
             <p className="mt-1 text-2xl font-bold tracking-tight text-white tabular-nums md:text-3xl">
               {peakHourLabel}
             </p>
-            <span className="mt-2 inline-flex rounded-full bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-slate-200 tabular-nums">
+            <span className="mt-2 inline-flex rounded-[2px] bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-slate-200 tabular-nums">
               {formatNumberId(peakHourReceipts)} struk
             </span>
           </div>
@@ -384,7 +384,7 @@ export function TimePatternTab({
             <p className="mt-1 text-xl font-bold tracking-tight text-brand-light tabular-nums md:text-2xl xl:text-3xl">
               {quietLabel}
             </p>
-            <span className="mt-2 inline-flex rounded-full bg-brand/25 px-2.5 py-0.5 text-[11px] font-semibold text-brand-light">
+            <span className="mt-2 inline-flex rounded-[2px] bg-brand/25 px-2.5 py-0.5 text-[11px] font-semibold text-brand-light">
               Target Promo
             </span>
           </div>
@@ -395,7 +395,7 @@ export function TimePatternTab({
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-sm font-semibold text-[#181C24] md:text-base">
+                <h2 className="text-sm font-semibold text-[#141519] md:text-base">
                   {viewMode === "jam"
                     ? "Heatmap Hari & Jam"
                     : "Kalender Aktivitas Transaksi"}
@@ -410,17 +410,17 @@ export function TimePatternTab({
 
               <div className="flex flex-wrap items-center gap-2">
                 {viewMode === "tahun" && years.length > 1 && (
-                  <div className="inline-flex items-center gap-1 rounded-full border border-slate-200/80 bg-slate-50 p-0.5">
+                  <div className="inline-flex items-center gap-1 rounded-[2px] border border-slate-200/80 bg-slate-50 p-0.5">
                     {years.map((y) => (
                       <button
                         key={y}
                         type="button"
                         onClick={() => setSelectedYear(y)}
                         className={cn(
-                          "rounded-full px-2 py-0.5 text-[11px] font-semibold transition tabular-nums",
+                          "rounded-[2px] px-2 py-0.5 text-[11px] font-semibold transition tabular-nums",
                           selectedYear === y
-                            ? "bg-white text-[#181C24] shadow-sm"
-                            : "text-slate-500 hover:text-[#181C24]"
+                            ? "bg-white text-[#141519] shadow-sm"
+                            : "text-slate-500 hover:text-[#141519]"
                         )}
                       >
                         {y}
@@ -429,7 +429,7 @@ export function TimePatternTab({
                   </div>
                 )}
 
-                <div className="inline-flex items-center rounded-full border border-slate-200/80 bg-slate-100/80 p-0.5">
+                <div className="inline-flex items-center rounded-[2px] border border-slate-200/80 bg-slate-100/80 p-0.5">
                   {(
                     [
                       { id: "tahun", label: "Tahun" },
@@ -442,10 +442,10 @@ export function TimePatternTab({
                       type="button"
                       onClick={() => setViewMode(opt.id)}
                       className={cn(
-                        "rounded-full px-2.5 py-1 text-[11px] font-semibold transition",
+                        "rounded-[2px] px-2.5 py-1 text-[11px] font-semibold transition",
                         viewMode === opt.id
                           ? "bg-graphite text-white shadow-sm"
-                          : "text-slate-600 hover:text-[#181C24]"
+                          : "text-slate-600 hover:text-[#141519]"
                       )}
                     >
                       {opt.label}
@@ -459,7 +459,7 @@ export function TimePatternTab({
             {viewMode === "tahun" && (
               <div className="mt-3.5">
                 {!hasDailyData ? (
-                  <p className="rounded-xl bg-slate-50 px-3 py-4 text-center text-xs text-slate-500">
+                  <p className="rounded-[3px] bg-slate-50 px-3 py-4 text-center text-xs text-slate-500">
                     Unggah ulang file CSV atau muat Data Demo untuk menampilkan
                     kalender harian.
                   </p>
@@ -557,7 +557,7 @@ export function TimePatternTab({
             {viewMode === "bulan" && (
               <div className="mt-3.5">
                 {!hasDailyData ? (
-                  <p className="rounded-xl bg-slate-50 px-3 py-4 text-center text-xs text-slate-500">
+                  <p className="rounded-[3px] bg-slate-50 px-3 py-4 text-center text-xs text-slate-500">
                     Unggah ulang file CSV atau muat Data Demo untuk menampilkan
                     kalender bulanan.
                   </p>
@@ -568,12 +568,12 @@ export function TimePatternTab({
                         type="button"
                         onClick={() => shiftMonth(-1)}
                         aria-label="Bulan sebelumnya"
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200/80 bg-white text-slate-600 transition hover:bg-slate-50"
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-[2px] border border-slate-200/80 bg-white text-slate-600 transition hover:bg-slate-50"
                       >
                         <ChevronLeft className="h-4 w-4" />
                       </button>
 
-                      <span className="text-xs font-semibold text-[#181C24] sm:text-sm">
+                      <span className="text-xs font-semibold text-[#141519] sm:text-sm">
                         {MONTH_FULL[selectedMonth]} {selectedYear}
                       </span>
 
@@ -581,7 +581,7 @@ export function TimePatternTab({
                         type="button"
                         onClick={() => shiftMonth(1)}
                         aria-label="Bulan berikutnya"
-                        className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-slate-200/80 bg-white text-slate-600 transition hover:bg-slate-50"
+                        className="inline-flex h-7 w-7 items-center justify-center rounded-[2px] border border-slate-200/80 bg-white text-slate-600 transition hover:bg-slate-50"
                       >
                         <ChevronRight className="h-4 w-4" />
                       </button>
@@ -612,13 +612,13 @@ export function TimePatternTab({
                             type="button"
                             onClick={() => setSelectedDate(cell.iso)}
                             className={cn(
-                              "flex h-9 flex-col items-center justify-center rounded-lg border text-xs font-semibold transition tabular-nums",
+                              "flex h-9 flex-col items-center justify-center rounded-[2px] border text-xs font-semibold transition tabular-nums",
                               HEATMAP_LEVELS[level],
                               level === 0
                                 ? "border-slate-200/70 text-slate-400"
                                 : level >= 3
                                   ? "border-transparent text-white"
-                                  : "border-indigo-200/60 text-[#181C24]",
+                                  : "border-indigo-200/60 text-[#141519]",
                               isSelected &&
                                 "ring-2 ring-graphite ring-offset-1"
                             )}
@@ -724,14 +724,14 @@ export function TimePatternTab({
 
             {viewMode === "jam" ? (
               activeHourCell && (
-                <div className="flex items-center justify-between rounded-xl bg-slate-100/80 px-3 py-2 text-xs text-slate-600 tabular-nums">
-                  <span className="font-semibold text-[#181C24]">
+                <div className="flex items-center justify-between rounded-[3px] bg-slate-100/80 px-3 py-2 text-xs text-slate-600 tabular-nums">
+                  <span className="font-semibold text-[#141519]">
                     {activeHourCell.dayLabel},{" "}
                     {String(activeHourCell.hour).padStart(2, "0")}:00
                   </span>
                   <span>
                     {formatNumberId(activeHourCell.receiptCount)} struk ·{" "}
-                    <strong className="text-[#181C24]">
+                    <strong className="text-[#141519]">
                       {formatShortRupiah(activeHourCell.revenue)}
                     </strong>
                   </span>
@@ -739,14 +739,14 @@ export function TimePatternTab({
               )
             ) : (
               hasDailyData && (
-                <div className="flex items-center justify-between rounded-xl bg-slate-100/80 px-3 py-2 text-xs text-slate-600 tabular-nums">
-                  <span className="font-semibold text-[#181C24]">
+                <div className="flex items-center justify-between rounded-[3px] bg-slate-100/80 px-3 py-2 text-xs text-slate-600 tabular-nums">
+                  <span className="font-semibold text-[#141519]">
                     {formatFullIndoDate(activeDayDetail.date)}
                   </span>
                   {activeDayDetail.receiptCount > 0 ? (
                     <span>
                       {formatNumberId(activeDayDetail.receiptCount)} struk ·{" "}
-                      <strong className="text-[#181C24]">
+                      <strong className="text-[#141519]">
                         {formatShortRupiah(activeDayDetail.revenue)}
                       </strong>
                     </span>
@@ -764,7 +764,7 @@ export function TimePatternTab({
       <section className="bento-card p-4 md:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-1.5">
-            <h2 className="text-sm font-semibold text-[#181C24] md:text-base">
+            <h2 className="text-sm font-semibold text-[#141519] md:text-base">
               Menu Matrix
             </h2>
             <div ref={infoRef} className="relative">
@@ -774,7 +774,7 @@ export function TimePatternTab({
                 onMouseEnter={() => setMatrixInfoOpen(true)}
                 onMouseLeave={() => setMatrixInfoOpen(false)}
                 aria-label="Penjelasan kuadran Menu Matrix"
-                className="rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-graphite"
+                className="rounded-[2px] p-1 text-slate-400 transition hover:bg-slate-100 hover:text-graphite"
               >
                 <HelpCircle className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </button>
@@ -786,9 +786,9 @@ export function TimePatternTab({
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 2, scale: 0.97 }}
                     transition={{ duration: 0.14 }}
-                    className="absolute left-0 top-full z-30 mt-1.5 w-60 rounded-xl border border-slate-200/80 bg-white p-3 text-xs leading-relaxed text-slate-600 shadow-bento-dark"
+                    className="absolute left-0 top-full z-30 mt-1.5 w-60 rounded-[3px] border border-slate-200/80 bg-white p-3 text-xs leading-relaxed text-slate-600 shadow-bento-dark"
                   >
-                    <p className="font-semibold text-[#181C24]">
+                    <p className="font-semibold text-[#141519]">
                       Batas Median Periode Ini
                     </p>
                     <p className="mt-1 tabular-nums">
@@ -812,7 +812,7 @@ export function TimePatternTab({
                   type="button"
                   onClick={() => setActiveFilter(q)}
                   className={cn(
-                    "rounded-full px-2.5 py-1 text-[11px] font-semibold transition tabular-nums sm:px-3 sm:text-xs",
+                    "rounded-[2px] px-2.5 py-1 text-[11px] font-semibold transition tabular-nums sm:px-3 sm:text-xs",
                     active
                       ? "bg-graphite text-white"
                       : "border border-slate-200/80 bg-white text-slate-600 hover:bg-slate-50"
@@ -833,7 +833,7 @@ export function TimePatternTab({
               className="flex items-center justify-between gap-3 py-3"
             >
               <div className="min-w-0">
-                <p className="truncate text-xs font-semibold text-[#181C24]">
+                <p className="truncate text-xs font-semibold text-[#141519]">
                   {item.menuName}
                 </p>
                 <p className="mt-0.5 text-[11px] text-slate-500 tabular-nums">
@@ -841,12 +841,12 @@ export function TimePatternTab({
                 </p>
               </div>
               <div className="flex shrink-0 items-center gap-2">
-                <span className="text-xs font-bold text-[#181C24] tabular-nums">
+                <span className="text-xs font-bold text-[#141519] tabular-nums">
                   {formatShortRupiah(item.totalRevenue)}
                 </span>
                 <span
                   className={cn(
-                    "inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold",
+                    "inline-flex rounded-[2px] px-2 py-0.5 text-[10px] font-semibold",
                     QUADRANT_BADGE_STYLES[item.quadrant]
                   )}
                 >
@@ -876,7 +876,7 @@ export function TimePatternTab({
                   className="transition-colors hover:bg-slate-50/70"
                 >
                   <td className="py-3 pr-3">
-                    <p className="font-semibold text-[#181C24]">
+                    <p className="font-semibold text-[#141519]">
                       {item.menuName}
                     </p>
                     <p className="text-[11px] text-slate-400">
@@ -889,13 +889,13 @@ export function TimePatternTab({
                   <td className="py-3 pr-3 text-right text-slate-600 tabular-nums">
                     {formatRupiah(item.avgUnitPrice)}
                   </td>
-                  <td className="py-3 pr-3 text-right font-semibold text-[#181C24] tabular-nums">
+                  <td className="py-3 pr-3 text-right font-semibold text-[#141519] tabular-nums">
                     {formatRupiah(item.totalRevenue)}
                   </td>
                   <td className="py-3 text-right">
                     <span
                       className={cn(
-                        "inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
+                        "inline-flex rounded-[2px] px-2.5 py-0.5 text-[11px] font-semibold",
                         QUADRANT_BADGE_STYLES[item.quadrant]
                       )}
                     >

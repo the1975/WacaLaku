@@ -88,3 +88,13 @@
       Monaco, Consolas, monospace;
   }
 }
+
+@layer utilities {
+  .bg-swiss-grid {
+    background-color: #f8f8fa;
+    background-image:
+      linear-gradient(to right, rgba(228, 228, 231, 0.55) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(228, 228, 231, 0.55) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+}

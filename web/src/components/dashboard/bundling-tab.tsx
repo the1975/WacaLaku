@@ -260,7 +260,7 @@ export function BundlingTab({
   const breakEvenBadgeClass = (level: string) => {
     if (level === "aman") return "delta-pill-pos-dark";
     if (level === "waspada")
-      return "inline-flex items-center rounded-full border border-amber-400/40 bg-amber-400/15 px-2 py-0.5 text-[10px] font-semibold text-amber-300 tabular-nums";
+      return "inline-flex items-center rounded-[2px] border border-amber-400/40 bg-amber-400/15 px-2 py-0.5 text-[10px] font-semibold text-amber-300 tabular-nums";
     return "delta-pill-neg-dark";
   };
 
@@ -283,7 +283,7 @@ export function BundlingTab({
       {/* Strip Ringkasan Padat (Tanpa Tembok Teks) + Slider Margin 1 Baris */}
       <section className="bento-card p-3.5 md:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-brand">
+          <span className="inline-flex items-center gap-1 rounded-[2px] bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-brand">
             <Sparkles className="h-3 w-3" />
             {shortFocusBadge}
           </span>
@@ -314,12 +314,12 @@ export function BundlingTab({
           onChange={(e) => onGrossMarginChange(Number(e.target.value))}
           className="wacalaku-slider mt-2.5 w-full"
           style={{
-            background: `linear-gradient(to right, #4F46E5 0%, #4F46E5 ${marginSliderProgress}%, #CBD5E1 ${marginSliderProgress}%, #CBD5E1 100%)`,
+            background: `linear-gradient(to right, #7C3AED 0%, #7C3AED ${marginSliderProgress}%, #CBD5E1 ${marginSliderProgress}%, #CBD5E1 100%)`,
           }}
         />
 
         {showMarginHelp && (
-          <p className="mt-2 rounded-lg bg-slate-50 px-2.5 py-1.5 text-[11px] leading-snug text-slate-500">
+          <p className="mt-2 rounded-[2px] bg-slate-50 px-2.5 py-1.5 text-[11px] leading-snug text-slate-500">
             HPP bahan tidak tercatat di CSV kasir. Geser estimasi margin untuk
             menghitung batas aman diskon (<em>Break-Even Volume Lift</em>).
           </p>
@@ -330,10 +330,10 @@ export function BundlingTab({
           <button
             type="button"
             onClick={() => jumpToStock("prioritas")}
-            className="rounded-xl border border-slate-200/80 bg-slate-50/70 px-2.5 py-2 text-left transition hover:border-brand/30 hover:bg-brand-soft/30"
+            className="rounded-[3px] border border-slate-200/80 bg-slate-50/70 px-2.5 py-2 text-left transition hover:border-brand/30 hover:bg-brand-soft/30"
           >
             <p className="text-[10px] font-medium text-slate-500">Stok Penuh</p>
-            <p className="mt-0.5 text-sm font-bold text-[#181C24] tabular-nums">
+            <p className="mt-0.5 text-sm font-bold text-[#141519] tabular-nums">
               {report.stockAndMenuPlan.priorityCount} menu
             </p>
           </button>
@@ -341,7 +341,7 @@ export function BundlingTab({
           <button
             type="button"
             onClick={() => jumpToStock("evaluasi")}
-            className="rounded-xl border border-slate-200/80 bg-slate-50/70 px-2.5 py-2 text-left transition hover:border-amber-300 hover:bg-amber-50/50"
+            className="rounded-[3px] border border-slate-200/80 bg-slate-50/70 px-2.5 py-2 text-left transition hover:border-amber-300 hover:bg-amber-50/50"
           >
             <p className="text-[10px] font-medium text-slate-500">Evaluasi</p>
             <p className="mt-0.5 text-sm font-bold text-amber-700 tabular-nums">
@@ -353,7 +353,7 @@ export function BundlingTab({
             type="button"
             onClick={() => jumpToStock("hapus")}
             className={cn(
-              "rounded-xl border px-2.5 py-2 text-left transition",
+              "rounded-[3px] border px-2.5 py-2 text-left transition",
               report.stockAndMenuPlan.pruneCandidates.length > 0
                 ? "border-rose-200/80 bg-rose-50/60 hover:bg-rose-50"
                 : "border-slate-200/80 bg-slate-50/70 hover:bg-slate-100/70"
@@ -365,7 +365,7 @@ export function BundlingTab({
                 "mt-0.5 text-sm font-bold tabular-nums",
                 report.stockAndMenuPlan.pruneCandidates.length > 0
                   ? "text-delta-neg"
-                  : "text-[#181C24]"
+                  : "text-[#141519]"
               )}
             >
               {report.stockAndMenuPlan.pruneCandidates.length} menu
@@ -375,7 +375,7 @@ export function BundlingTab({
       </section>
 
       {/* Sub-Navigasi 3 Kolom Pas 1 Layar HP (Tanpa Scroll Horizontal) */}
-      <div className="grid grid-cols-3 gap-1 rounded-2xl border border-slate-200/80 bg-white p-1 shadow-sm sm:inline-grid sm:w-auto">
+      <div className="grid grid-cols-3 gap-1 rounded-[3px] border border-slate-200/80 bg-white p-1 shadow-sm sm:inline-grid sm:w-auto">
         {(
           [
             { id: "bundling", label: "Bundling", icon: Layers },
@@ -391,10 +391,10 @@ export function BundlingTab({
               type="button"
               onClick={() => setSubTab(tab.id)}
               className={cn(
-                "flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition sm:px-4",
+                "flex items-center justify-center gap-1.5 rounded-[3px] px-3 py-2 text-xs font-semibold transition sm:px-4",
                 active
                   ? "bg-graphite text-white shadow-sm"
-                  : "text-slate-600 hover:bg-slate-50 hover:text-[#181C24]"
+                  : "text-slate-600 hover:bg-slate-50 hover:text-[#141519]"
               )}
             >
               <Icon className="h-3.5 w-3.5 shrink-0" />
@@ -410,15 +410,15 @@ export function BundlingTab({
       {subTab === "bundling" && (
         <div className="space-y-3.5">
           <div className="flex items-center justify-between gap-2">
-            <div className="inline-flex rounded-full border border-slate-200/80 bg-white p-0.5">
+            <div className="inline-flex rounded-[2px] border border-slate-200/80 bg-white p-0.5">
               <button
                 type="button"
                 onClick={() => setBundleMode("strengthen")}
                 className={cn(
-                  "rounded-full px-3 py-1 text-[11px] font-semibold transition sm:text-xs",
+                  "rounded-[2px] px-3 py-1 text-[11px] font-semibold transition sm:text-xs",
                   bundleMode === "strengthen"
                     ? "bg-graphite text-white"
-                    : "text-slate-600 hover:text-[#181C24]"
+                    : "text-slate-600 hover:text-[#141519]"
                 )}
               >
                 Penguat ({bundling.strengthen.length})
@@ -427,10 +427,10 @@ export function BundlingTab({
                 type="button"
                 onClick={() => setBundleMode("rescue")}
                 className={cn(
-                  "rounded-full px-3 py-1 text-[11px] font-semibold transition sm:text-xs",
+                  "rounded-[2px] px-3 py-1 text-[11px] font-semibold transition sm:text-xs",
                   bundleMode === "rescue"
                     ? "bg-graphite text-white"
-                    : "text-slate-600 hover:text-[#181C24]"
+                    : "text-slate-600 hover:text-[#141519]"
                 )}
               >
                 Penyelamat ({bundling.rescue.length})
@@ -438,7 +438,7 @@ export function BundlingTab({
             </div>
 
             {quietWindow && (
-              <span className="rounded-full bg-brand-soft px-2.5 py-1 text-[11px] font-semibold text-brand tabular-nums">
+              <span className="rounded-[2px] bg-brand-soft px-2.5 py-1 text-[11px] font-semibold text-brand tabular-nums">
                 Sepi {quietWindow.label.replace(/:00/g, "")}
               </span>
             )}
@@ -446,7 +446,7 @@ export function BundlingTab({
 
           {!activeItem || !activePromo ? (
             <div className="bento-card p-6 text-center">
-              <p className="text-sm font-semibold text-[#181C24]">
+              <p className="text-sm font-semibold text-[#141519]">
                 {bundleMode === "strengthen"
                   ? "Belum ada pasangan MBA memenuhi ambang minimum."
                   : "Tidak ada kandidat menu lambat pada periode ini."}
@@ -462,10 +462,10 @@ export function BundlingTab({
                 <div className="space-y-3.5">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex min-w-0 items-center gap-1.5">
-                      <span className="shrink-0 rounded-full bg-brand-soft px-2 py-0.5 text-[10px] font-semibold text-brand">
+                      <span className="shrink-0 rounded-[2px] bg-brand-soft px-2 py-0.5 text-[10px] font-semibold text-brand">
                         {safeIndex === 0 ? "#1" : `#${safeIndex + 1}`}
                       </span>
-                      <span className="truncate rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-slate-200 tabular-nums">
+                      <span className="truncate rounded-[2px] bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-slate-200 tabular-nums">
                         {activeItem.primaryBadge} · {activeItem.secondaryBadge}
                       </span>
                     </div>
@@ -507,7 +507,7 @@ export function BundlingTab({
                         type="button"
                         onClick={() => setStrategyMode(opt.id)}
                         className={cn(
-                          "rounded-xl border px-2.5 py-1.5 text-left text-[11px] font-semibold transition",
+                          "rounded-[3px] border px-2.5 py-1.5 text-left text-[11px] font-semibold transition",
                           strategyMode === opt.id
                             ? "border-brand-light bg-brand/30 text-white"
                             : "border-white/10 bg-white/[0.04] text-slate-300 hover:bg-white/10"
@@ -542,7 +542,7 @@ export function BundlingTab({
                         onChange={(e) => setDiscount(Number(e.target.value))}
                         className="wacalaku-slider mt-2 w-full"
                         style={{
-                          background: `linear-gradient(to right, #4F46E5 0%, #4F46E5 ${sliderProgress}%, rgba(255,255,255,0.16) ${sliderProgress}%, rgba(255,255,255,0.16) 100%)`,
+                          background: `linear-gradient(to right, #7C3AED 0%, #7C3AED ${sliderProgress}%, rgba(255,255,255,0.16) ${sliderProgress}%, rgba(255,255,255,0.16) 100%)`,
                         }}
                       />
                       <p className="mt-1.5 text-[11px] text-slate-300 tabular-nums">
@@ -554,12 +554,12 @@ export function BundlingTab({
                   )}
 
                   {/* Pratinjau Teks Bersih Tanpa Prefix Kaku */}
-                  <div className="rounded-xl border border-white/10 bg-white/[0.05] p-3">
+                  <div className="rounded-[3px] border border-white/10 bg-white/[0.05] p-3">
                     <div className="mb-2 flex items-center justify-between gap-2">
                       <span className="text-[11px] font-medium text-slate-400">
                         Teks Siap Pakai
                       </span>
-                      <div className="inline-flex rounded-lg bg-black/25 p-0.5">
+                      <div className="inline-flex rounded-[2px] bg-black/25 p-0.5">
                         {(
                           [
                             { id: "kasir", label: "Kasir" },
@@ -589,7 +589,7 @@ export function BundlingTab({
                   </div>
 
                   {/* Accordion 1 Baris: Alasan Teori & Risiko */}
-                  <div className="rounded-xl border border-white/10 bg-white/[0.03]">
+                  <div className="rounded-[3px] border border-white/10 bg-white/[0.03]">
                     <button
                       type="button"
                       onClick={() => setShowTheoryDrawer((v) => !v)}
@@ -653,7 +653,7 @@ export function BundlingTab({
                       )
                     }
                     className={cn(
-                      "inline-flex h-9 items-center justify-center gap-1.5 rounded-xl px-4 text-xs font-semibold text-white transition",
+                      "inline-flex h-9 items-center justify-center gap-1.5 rounded-[3px] px-4 text-xs font-semibold text-white transition",
                       copiedId === activeItem.id
                         ? "bg-delta-posBright shadow-delta-pos"
                         : "bg-brand hover:bg-brand-hover"
@@ -680,7 +680,7 @@ export function BundlingTab({
                   <section className="bento-card p-4 lg:p-5">
                     <div className="flex items-center justify-between gap-2">
                       <div>
-                        <h3 className="text-sm font-semibold text-[#181C24]">
+                        <h3 className="text-sm font-semibold text-[#141519]">
                           Pilih Pasangan Lainnya
                         </h3>
                         <p className="mt-0.5 text-[11px] text-slate-500">
@@ -703,10 +703,10 @@ export function BundlingTab({
                               `Simulator diganti ke ${item.itemA} + ${item.itemB}`
                             );
                           }}
-                          className="group flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/50 px-3 py-2.5 text-left transition hover:border-brand/40 hover:bg-brand-soft/30 active:scale-[0.99]"
+                          className="group flex w-full items-center justify-between gap-3 rounded-[3px] border border-slate-200/80 bg-slate-50/50 px-3 py-2.5 text-left transition hover:border-brand/40 hover:bg-brand-soft/30 active:scale-[0.99]"
                         >
                           <div className="min-w-0">
-                            <p className="truncate text-xs font-semibold text-[#181C24] group-hover:text-brand sm:text-sm">
+                            <p className="truncate text-xs font-semibold text-[#141519] group-hover:text-brand sm:text-sm">
                               {item.itemA} + {item.itemB}
                             </p>
                             <p className="mt-0.5 text-[11px] text-slate-500 tabular-nums">
@@ -714,10 +714,10 @@ export function BundlingTab({
                             </p>
                           </div>
                           <div className="flex shrink-0 items-center gap-2">
-                            <span className="text-xs font-bold text-[#181C24] tabular-nums">
+                            <span className="text-xs font-bold text-[#141519] tabular-nums">
                               {formatRupiah(item.normalPrice)}
                             </span>
-                            <span className="inline-flex items-center gap-0.5 rounded-lg border border-brand/25 bg-white px-2 py-1 text-[10px] font-semibold text-brand shadow-sm transition group-hover:bg-brand group-hover:text-white">
+                            <span className="inline-flex items-center gap-0.5 rounded-[2px] border border-brand/25 bg-white px-2 py-1 text-[10px] font-semibold text-brand shadow-sm transition group-hover:bg-brand group-hover:text-white">
                               <span>Pilih</span>
                               <ArrowUpRight className="h-3 w-3" />
                             </span>
@@ -730,7 +730,7 @@ export function BundlingTab({
 
                 <section className="bento-card p-4 lg:p-5">
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-sm font-semibold text-[#181C24]">
+                    <h3 className="text-sm font-semibold text-[#141519]">
                       Batas Diskon Aman
                     </h3>
                     <span className="text-[11px] font-semibold text-brand tabular-nums">
@@ -752,14 +752,14 @@ export function BundlingTab({
                           Diskon {row.discountPct}%
                         </span>
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-[#181C24]">
+                          <span className="font-bold text-[#141519]">
                             {row.requiredVolumeLiftPct === null
                               ? "Rugi"
                               : `Min. +${row.requiredVolumeLiftPct}% vol`}
                           </span>
                           <span
                             className={cn(
-                              "rounded-full px-2 py-0.5 text-[10px] font-semibold",
+                              "rounded-[2px] px-2 py-0.5 text-[10px] font-semibold",
                               row.riskLevel === "aman"
                                 ? "bg-emerald-50 text-delta-pos"
                                 : row.riskLevel === "waspada"
@@ -780,7 +780,7 @@ export function BundlingTab({
                       <div
                         key={row.discountPct}
                         className={cn(
-                          "rounded-xl border p-2",
+                          "rounded-[3px] border p-2",
                           row.riskLevel === "aman"
                             ? "border-emerald-200/80 bg-emerald-50/50"
                             : row.riskLevel === "waspada"
@@ -830,13 +830,13 @@ export function BundlingTab({
                   </span>
                   <span
                     className={cn(
-                      "h-2 w-2 shrink-0 rounded-full",
+                      "h-2 w-2 shrink-0 rounded-[2px]",
                       INDICATOR_DOT[ind.status]
                     )}
                     title={ind.status}
                   />
                 </div>
-                <p className="mt-1 text-sm font-bold text-[#181C24] tabular-nums">
+                <p className="mt-1 text-sm font-bold text-[#141519] tabular-nums">
                   {ind.valueText}
                 </p>
               </div>
@@ -856,7 +856,7 @@ export function BundlingTab({
                     <div className="flex flex-wrap items-center justify-between gap-1.5">
                       <span
                         className={cn(
-                          "rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
+                          "rounded-[2px] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
                           rec.category === "stabilisasi"
                             ? "border border-indigo-200/70 bg-indigo-50 text-indigo-700"
                             : rec.category === "pertumbuhan"
@@ -871,16 +871,16 @@ export function BundlingTab({
                       </span>
                     </div>
 
-                    <h3 className="mt-2 text-sm font-bold text-[#181C24]">
+                    <h3 className="mt-2 text-sm font-bold text-[#141519]">
                       {rec.title}
                     </h3>
 
                     {rec.simulatedMetric ? (
-                      <div className="mt-2.5 flex items-center justify-between rounded-xl border border-brand/20 bg-brand-soft/50 px-3 py-2">
+                      <div className="mt-2.5 flex items-center justify-between rounded-[3px] border border-brand/20 bg-brand-soft/50 px-3 py-2">
                         <span className="text-[11px] font-medium text-brand">
                           {rec.simulatedMetric.label}
                         </span>
-                        <span className="text-xs font-bold text-[#181C24] tabular-nums sm:text-sm">
+                        <span className="text-xs font-bold text-[#141519] tabular-nums sm:text-sm">
                           {rec.simulatedMetric.value}
                         </span>
                       </div>
@@ -899,7 +899,7 @@ export function BundlingTab({
                         {rec.recommendedMenus.map((m) => (
                           <span
                             key={m.name}
-                            className="inline-flex items-center rounded-full border border-slate-200/80 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-[#181C24]"
+                            className="inline-flex items-center rounded-[2px] border border-slate-200/80 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold text-[#141519]"
                           >
                             {m.name}
                           </span>
@@ -930,7 +930,7 @@ export function BundlingTab({
                     {isOpen && (
                       <div className="mt-2.5 space-y-2.5 text-xs leading-relaxed">
                         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                          <div className="rounded-xl border border-emerald-200/70 bg-emerald-50/50 p-2.5">
+                          <div className="rounded-[3px] border border-emerald-200/70 bg-emerald-50/50 p-2.5">
                             <p className="text-[10px] font-bold uppercase tracking-wide text-delta-pos">
                               Manfaat Teori Ini
                             </p>
@@ -939,7 +939,7 @@ export function BundlingTab({
                             </p>
                           </div>
 
-                          <div className="rounded-xl border border-indigo-200/70 bg-indigo-50/40 p-2.5">
+                          <div className="rounded-[3px] border border-indigo-200/70 bg-indigo-50/40 p-2.5">
                             <p className="text-[10px] font-bold uppercase tracking-wide text-brand">
                               Cocok Saat Kondisi
                             </p>
@@ -950,8 +950,8 @@ export function BundlingTab({
                         </div>
 
                         {rec.recommendedMenus.length > 0 && (
-                          <div className="rounded-xl border border-slate-200/80 bg-slate-50/80 p-2.5">
-                            <p className="text-[11px] font-semibold text-[#181C24]">
+                          <div className="rounded-[3px] border border-slate-200/80 bg-slate-50/80 p-2.5">
+                            <p className="text-[11px] font-semibold text-[#141519]">
                               Menu Paling Disarankan Sistem (Dari Data Kamu)
                             </p>
                             <div className="mt-1.5 space-y-1">
@@ -960,10 +960,10 @@ export function BundlingTab({
                                   key={m.name}
                                   className="flex items-center justify-between gap-2 text-[11px]"
                                 >
-                                  <span className="font-semibold text-[#181C24]">
+                                  <span className="font-semibold text-[#141519]">
                                     {m.name}
                                   </span>
-                                  <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-medium text-slate-500 shadow-sm">
+                                  <span className="rounded-[2px] bg-white px-2 py-0.5 text-[10px] font-medium text-slate-500 shadow-sm">
                                     {m.role}
                                   </span>
                                 </div>
@@ -973,14 +973,14 @@ export function BundlingTab({
                         )}
 
                         <p className="text-slate-600">
-                          <strong className="text-[#181C24]">
+                          <strong className="text-[#141519]">
                             Kenapa {rec.theoryName}:
                           </strong>{" "}
                           {rec.rationale}
                         </p>
 
                         <div>
-                          <p className="font-semibold text-[#181C24]">
+                          <p className="font-semibold text-[#141519]">
                             Cara Menerapkan
                           </p>
                           <ol className="mt-1 list-decimal space-y-1 pl-4 text-slate-600">
@@ -992,8 +992,8 @@ export function BundlingTab({
 
                         {rec.flexibleMoments &&
                           rec.flexibleMoments.length > 0 && (
-                            <div className="rounded-xl bg-slate-50 p-2.5">
-                              <p className="font-semibold text-[#181C24]">
+                            <div className="rounded-[3px] bg-slate-50 p-2.5">
+                              <p className="font-semibold text-[#141519]">
                                 Contoh Momen (Sesuaikan Lokasi)
                               </p>
                               <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[11px] text-slate-600">
@@ -1004,7 +1004,7 @@ export function BundlingTab({
                             </div>
                           )}
 
-                        <div className="rounded-xl border border-amber-200/80 bg-amber-50/70 p-2.5">
+                        <div className="rounded-[3px] border border-amber-200/80 bg-amber-50/70 p-2.5">
                           <p className="flex items-center gap-1 font-semibold text-amber-900">
                             <AlertTriangle className="h-3.5 w-3.5" />
                             <span>Risiko</span>
@@ -1032,7 +1032,7 @@ export function BundlingTab({
         <section className="bento-card p-4 md:p-5">
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div>
-              <h3 className="text-sm font-semibold text-[#181C24] md:text-base">
+              <h3 className="text-sm font-semibold text-[#141519] md:text-base">
                 Target Prep &amp; Siklus Menu
               </h3>
               <p className="mt-0.5 text-[11px] text-slate-500">
@@ -1057,7 +1057,7 @@ export function BundlingTab({
                   type="button"
                   onClick={() => setStockFilter(f.id)}
                   className={cn(
-                    "rounded-full px-2.5 py-1 text-[11px] font-semibold transition",
+                    "rounded-[2px] px-2.5 py-1 text-[11px] font-semibold transition",
                     stockFilter === f.id
                       ? "bg-graphite text-white"
                       : "border border-slate-200/80 bg-white text-slate-600 hover:bg-slate-50"
@@ -1070,7 +1070,7 @@ export function BundlingTab({
           </div>
 
           {filteredStockItems.length === 0 ? (
-            <p className="mt-4 rounded-xl bg-slate-50 px-4 py-6 text-center text-xs text-slate-500">
+            <p className="mt-4 rounded-[3px] bg-slate-50 px-4 py-6 text-center text-xs text-slate-500">
               Tidak ada menu pada kategori filter ini.
             </p>
           ) : (
@@ -1092,11 +1092,11 @@ export function BundlingTab({
                       {/* Baris 1: Nama Menu Utuh + Badge Status + Chevron */}
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex min-w-0 items-center gap-1.5">
-                          <span className="truncate text-sm font-bold text-[#181C24]">
+                          <span className="truncate text-sm font-bold text-[#141519]">
                             {item.menuName}
                           </span>
                           {item.hasHaloSignal && (
-                            <span className="shrink-0 rounded-full border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[9px] font-semibold text-amber-800">
+                            <span className="shrink-0 rounded-[2px] border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[9px] font-semibold text-amber-800">
                               Penarik Rombongan
                             </span>
                           )}
@@ -1105,7 +1105,7 @@ export function BundlingTab({
                         <div className="flex shrink-0 items-center gap-1.5">
                           <span
                             className={cn(
-                              "inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold",
+                              "inline-flex rounded-[2px] px-2 py-0.5 text-[10px] font-semibold",
                               LIFECYCLE_STYLES[item.lifecycleAction]
                             )}
                           >
@@ -1144,7 +1144,7 @@ export function BundlingTab({
                           )}
                         </div>
 
-                        <span className="shrink-0 rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-[#181C24]">
+                        <span className="shrink-0 rounded-[2px] bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-[#141519]">
                           {samePrep
                             ? `Prep ~${item.weekdayPrepTarget}/hr`
                             : `Sen–Jum ${item.weekdayPrepTarget} · Sab–Min ${item.weekendPrepTarget}`}
@@ -1154,21 +1154,21 @@ export function BundlingTab({
 
                     {/* Laci Detail (Teori ABC-XYZ, Alasan & Risiko) */}
                     {isOpen && (
-                      <div className="mt-2.5 space-y-2 rounded-xl bg-slate-50/90 p-3 text-xs leading-relaxed text-slate-600">
+                      <div className="mt-2.5 space-y-2 rounded-[3px] bg-slate-50/90 p-3 text-xs leading-relaxed text-slate-600">
                         <div className="flex flex-wrap items-center gap-2 text-[11px] tabular-nums">
                           <span className="rounded-md bg-white px-2 py-0.5 font-bold text-brand shadow-sm">
                             {getPlainStockProfile(item.abcClass, item.xyzClass)} ({item.abcXyzCode})
                           </span>
                           <span>
                             Omzet:{" "}
-                            <strong className="text-[#181C24]">
+                            <strong className="text-[#141519]">
                               {formatShortRupiah(item.totalRevenue)}
                             </strong>
                           </span>
                           <span>·</span>
                           <span>
                             Rata-rata{" "}
-                            <strong className="text-[#181C24]">
+                            <strong className="text-[#141519]">
                               {formatNumberId(item.avgDailyQty, 1)} porsi/hari
                             </strong>
                           </span>
@@ -1176,7 +1176,7 @@ export function BundlingTab({
 
                         <p>{item.reason}</p>
 
-                        <div className="rounded-lg border border-amber-200/80 bg-amber-50/70 p-2.5 text-[11px] text-amber-900">
+                        <div className="rounded-[2px] border border-amber-200/80 bg-amber-50/70 p-2.5 text-[11px] text-amber-900">
                           <p className="font-semibold">Perlu Dicek:</p>
                           <ul className="mt-1 list-disc space-y-0.5 pl-4">
                             {item.risks.map((r, idx) => (

@@ -68,14 +68,14 @@ function ForecastTooltip({ active, payload, unitMode }: CustomTooltipProps) {
   };
 
   return (
-    <div className="rounded-xl border border-slate-200/80 bg-white px-3 py-2 text-xs shadow-bento tabular-nums">
-      <p className="font-semibold text-[#181C24]">
+    <div className="rounded-[3px] border border-slate-200/80 bg-white px-3 py-2 text-xs shadow-bento tabular-nums">
+      <p className="font-semibold text-[#141519]">
         {row.dayLabel}, {row.label}
       </p>
       {!row.isForecast && row.actual !== undefined ? (
         <p className="mt-1 text-slate-600">
           Aktual:{" "}
-          <strong className="text-[#181C24]">{formatVal(row.actual)}</strong>
+          <strong className="text-[#141519]">{formatVal(row.actual)}</strong>
         </p>
       ) : (
         <div className="mt-1 space-y-0.5 text-slate-600">
@@ -202,12 +202,12 @@ export const ForecastChartCard = memo(function ForecastChartCard({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-sm font-semibold text-[#181C24] md:text-base">
+            <h2 className="text-sm font-semibold text-[#141519] md:text-base">
               Prediksi Permintaan {horizonDays} Hari ke Depan
             </h2>
             <span
               className={cn(
-                "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold",
+                "inline-flex items-center gap-1 rounded-[2px] px-2 py-0.5 text-[10px] font-semibold",
                 isReliable
                   ? "bg-brand-soft text-brand"
                   : "bg-amber-50 text-amber-700 border border-amber-200/80"
@@ -238,7 +238,7 @@ export const ForecastChartCard = memo(function ForecastChartCard({
             aria-label="Pilih target prediksi"
             value={safeTarget}
             onChange={(e) => setSelectedTarget(e.target.value)}
-            className="h-8 max-w-[190px] rounded-xl border border-slate-200/80 bg-white px-2.5 text-xs font-medium text-[#181C24] outline-none transition focus:border-brand"
+            className="h-8 max-w-[190px] rounded-[3px] border border-slate-200/80 bg-white px-2.5 text-xs font-medium text-[#141519] outline-none transition focus:border-brand"
           >
             <option value="__ALL__">Semua Transaksi (Kafe)</option>
             {menuOptions.map((name) => (
@@ -249,7 +249,7 @@ export const ForecastChartCard = memo(function ForecastChartCard({
           </select>
 
           {!isMenuMode && (
-            <div className="inline-flex rounded-full border border-slate-200/80 bg-slate-100/80 p-0.5">
+            <div className="inline-flex rounded-[2px] border border-slate-200/80 bg-slate-100/80 p-0.5">
               {(
                 [
                   { id: "receipts", label: "Struk" },
@@ -261,10 +261,10 @@ export const ForecastChartCard = memo(function ForecastChartCard({
                   type="button"
                   onClick={() => setMetric(opt.id)}
                   className={cn(
-                    "rounded-full px-2.5 py-1 text-[11px] font-semibold transition",
+                    "rounded-[2px] px-2.5 py-1 text-[11px] font-semibold transition",
                     metric === opt.id
-                      ? "bg-white text-[#181C24] shadow-sm"
-                      : "text-slate-500 hover:text-[#181C24]"
+                      ? "bg-white text-[#141519] shadow-sm"
+                      : "text-slate-500 hover:text-[#141519]"
                   )}
                 >
                   {opt.label}
@@ -273,17 +273,17 @@ export const ForecastChartCard = memo(function ForecastChartCard({
             </div>
           )}
 
-          <div className="inline-flex rounded-full border border-slate-200/80 bg-slate-100/80 p-0.5">
+          <div className="inline-flex rounded-[2px] border border-slate-200/80 bg-slate-100/80 p-0.5">
             {([7, 14] as const).map((days) => (
               <button
                 key={days}
                 type="button"
                 onClick={() => onHorizonChange(days)}
                 className={cn(
-                  "rounded-full px-2.5 py-1 text-[11px] font-semibold transition tabular-nums",
+                  "rounded-[2px] px-2.5 py-1 text-[11px] font-semibold transition tabular-nums",
                   horizonDays === days
                     ? "bg-graphite text-white shadow-sm"
-                    : "text-slate-600 hover:text-[#181C24]"
+                    : "text-slate-600 hover:text-[#141519]"
                 )}
               >
                 {days}H
@@ -294,10 +294,10 @@ export const ForecastChartCard = memo(function ForecastChartCard({
       </div>
 
       {!hasForecastData ? (
-        <div className="mt-4 rounded-xl border border-dashed border-slate-200 bg-slate-50/70 px-4 py-6 text-center text-xs text-slate-500">
+        <div className="mt-4 rounded-[3px] border border-dashed border-slate-200 bg-slate-50/70 px-4 py-6 text-center text-xs text-slate-500">
           Data harian belum tersedia di laporan ini. Klik{" "}
-          <strong className="text-[#181C24]">Upload CSV</strong> atau muat ulang{" "}
-          <strong className="text-[#181C24]">Data Demo</strong> untuk melihat
+          <strong className="text-[#141519]">Upload CSV</strong> atau muat ulang{" "}
+          <strong className="text-[#141519]">Data Demo</strong> untuk melihat
           grafik proyeksi {horizonDays} hari ke depan.
         </div>
       ) : (
@@ -306,23 +306,23 @@ export const ForecastChartCard = memo(function ForecastChartCard({
           <div className="mt-3.5 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
             {isMenuMode && menuForecast ? (
               <>
-                <div className="rounded-xl border border-slate-200/70 bg-slate-50/80 px-3 py-2.5">
+                <div className="rounded-[3px] border border-slate-200/70 bg-slate-50/80 px-3 py-2.5">
                   <p className="text-[11px] text-slate-500">
                     Estimasi Total ({horizonDays}H)
                   </p>
-                  <p className="mt-0.5 text-sm font-bold text-[#181C24] tabular-nums">
+                  <p className="mt-0.5 text-sm font-bold text-[#141519] tabular-nums">
                     ~{formatNumberId(menuForecast.projectedTotalQty)} porsi
                   </p>
                 </div>
-                <div className="rounded-xl border border-slate-200/70 bg-slate-50/80 px-3 py-2.5">
+                <div className="rounded-[3px] border border-slate-200/70 bg-slate-50/80 px-3 py-2.5">
                   <p className="text-[11px] text-slate-500">Rata-rata Harian</p>
-                  <p className="mt-0.5 text-sm font-bold text-[#181C24] tabular-nums">
+                  <p className="mt-0.5 text-sm font-bold text-[#141519] tabular-nums">
                     {formatNumberId(menuForecast.avgDailyQty, 1)} porsi/hari
                   </p>
                 </div>
-                <div className="col-span-2 rounded-xl border border-brand/20 bg-brand-soft/60 px-3 py-2.5 sm:col-span-1">
+                <div className="col-span-2 rounded-[3px] border border-brand/20 bg-brand-soft/60 px-3 py-2.5 sm:col-span-1">
                   <p className="text-[11px] text-brand">Hari Paling Ramai</p>
-                  <p className="mt-0.5 flex items-center gap-1 text-sm font-bold text-[#181C24]">
+                  <p className="mt-0.5 flex items-center gap-1 text-sm font-bold text-[#141519]">
                     <TrendingUp className="h-3.5 w-3.5 text-brand" />
                     <span>{menuForecast.peakDayLabel ?? "—"}</span>
                   </p>
@@ -330,25 +330,25 @@ export const ForecastChartCard = memo(function ForecastChartCard({
               </>
             ) : (
               <>
-                <div className="rounded-xl border border-slate-200/70 bg-slate-50/80 px-3 py-2.5">
+                <div className="rounded-[3px] border border-slate-200/70 bg-slate-50/80 px-3 py-2.5">
                   <p className="text-[11px] text-slate-500">
                     Estimasi Struk ({horizonDays}H)
                   </p>
-                  <p className="mt-0.5 text-sm font-bold text-[#181C24] tabular-nums">
+                  <p className="mt-0.5 text-sm font-bold text-[#141519] tabular-nums">
                     ~{formatNumberId(projectedTotalReceipts)} struk
                   </p>
                 </div>
-                <div className="rounded-xl border border-slate-200/70 bg-slate-50/80 px-3 py-2.5">
+                <div className="rounded-[3px] border border-slate-200/70 bg-slate-50/80 px-3 py-2.5">
                   <p className="text-[11px] text-slate-500">
                     Estimasi Omzet ({horizonDays}H)
                   </p>
-                  <p className="mt-0.5 text-sm font-bold text-[#181C24] tabular-nums">
+                  <p className="mt-0.5 text-sm font-bold text-[#141519] tabular-nums">
                     ~{formatShortRupiah(projectedTotalRevenue)}
                   </p>
                 </div>
-                <div className="col-span-2 rounded-xl border border-brand/20 bg-brand-soft/60 px-3 py-2.5 sm:col-span-1">
+                <div className="col-span-2 rounded-[3px] border border-brand/20 bg-brand-soft/60 px-3 py-2.5 sm:col-span-1">
                   <p className="text-[11px] text-brand">Prediksi Puncak</p>
-                  <p className="mt-0.5 flex items-center gap-1 text-sm font-bold text-[#181C24] tabular-nums">
+                  <p className="mt-0.5 flex items-center gap-1 text-sm font-bold text-[#141519] tabular-nums">
                     <TrendingUp className="h-3.5 w-3.5 text-brand" />
                     <span>
                       {cafeForecast.peakPredictedDate
@@ -411,7 +411,7 @@ export const ForecastChartCard = memo(function ForecastChartCard({
                   dataKey="bandSpan"
                   stackId="band"
                   stroke="none"
-                  fill="#6366F1"
+                  fill="#7C3AED"
                   fillOpacity={0.14}
                   isAnimationActive={false}
                 />
@@ -419,21 +419,21 @@ export const ForecastChartCard = memo(function ForecastChartCard({
                   <Line
                     type="monotone"
                     dataKey="actual"
-                    stroke="#1F242D"
+                    stroke="#141519"
                     strokeWidth={2}
                     dot={false}
-                    activeDot={{ r: 4, fill: "#1F242D" }}
+                    activeDot={{ r: 4, fill: "#141519" }}
                     isAnimationActive={false}
                   />
                 )}
                 <Line
                   type="monotone"
                   dataKey="predicted"
-                  stroke="#4F46E5"
+                  stroke="#7C3AED"
                   strokeWidth={2.2}
                   strokeDasharray="5 4"
-                  dot={{ r: 2.5, fill: "#4F46E5", strokeWidth: 0 }}
-                  activeDot={{ r: 4.5, fill: "#4F46E5" }}
+                  dot={{ r: 2.5, fill: "#7C3AED", strokeWidth: 0 }}
+                  activeDot={{ r: 4.5, fill: "#7C3AED" }}
                   isAnimationActive={false}
                 />
               </ComposedChart>

@@ -212,6 +212,14 @@ export default function HomePage() {
     router.push("/dashboard");
   };
 
+  const handleAuthClick = () => {
+    if (!authEnabled) {
+      toast.info("Konfigurasi Google Auth belum aktif di environment.");
+      return;
+    }
+    void signIn("google", { callbackUrl: "/dashboard" });
+  };
+
   const openFilePicker = () => {
     if (!busy) {
       fileInputRef.current?.click();
@@ -305,12 +313,22 @@ export default function HomePage() {
         {/* Col 3: Main Editorial Canvas */}
         <main className="flex flex-col justify-between px-9 py-8 xl:px-14 xl:py-9">
           <div className="flex justify-end">
-            <Link
-              href="/dashboard"
-              className="inline-flex h-9 items-center justify-center rounded-[1px] bg-[#141519] px-5 text-[12px] font-medium tracking-[-0.01em] text-white transition hover:bg-[#27272A]"
-            >
-              Buka Dashboard
-            </Link>
+            {session?.user ? (
+              <Link
+                href="/dashboard"
+                className="inline-flex h-9 items-center justify-center rounded-[1px] bg-[#141519] px-5 text-[12px] font-medium tracking-[-0.01em] text-white transition hover:bg-[#27272A]"
+              >
+                Buka Dashboard
+              </Link>
+            ) : (
+              <button
+                type="button"
+                onClick={handleAuthClick}
+                className="inline-flex h-9 items-center justify-center rounded-[1px] bg-[#141519] px-5 text-[12px] font-medium tracking-[-0.01em] text-white transition hover:bg-[#27272A]"
+              >
+                Masuk
+              </button>
+            )}
           </div>
 
           <motion.div
@@ -467,12 +485,22 @@ export default function HomePage() {
         {/* Row 3, Col 1: Bottom Dashboard & Copyright */}
         <footer className="relative col-start-1 row-start-3 flex flex-col justify-center border-r border-t border-[#E4E4E7] pl-4 pr-3 sm:px-8">
           <Crosshair className="absolute -right-[4.5px] -top-[6.5px] z-20" />
-          <Link
-            href="/dashboard"
-            className="inline-flex h-[32px] w-fit items-center justify-center rounded-[1px] bg-[#141519] px-3.5 text-[10.5px] font-medium text-white transition hover:bg-[#27272A] min-[390px]:text-[11px] sm:h-[36px] sm:px-4 sm:text-[12px]"
-          >
-            Buka Dashboard
-          </Link>
+          {session?.user ? (
+            <Link
+              href="/dashboard"
+              className="inline-flex h-[32px] w-fit items-center justify-center rounded-[1px] bg-[#141519] px-3.5 text-[10.5px] font-medium text-white transition hover:bg-[#27272A] min-[390px]:text-[11px] sm:h-[36px] sm:px-4 sm:text-[12px]"
+            >
+              Buka Dashboard
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={handleAuthClick}
+              className="inline-flex h-[32px] w-fit items-center justify-center rounded-[1px] bg-[#141519] px-4 text-[10.5px] font-medium text-white transition hover:bg-[#27272A] min-[390px]:text-[11px] sm:h-[36px] sm:px-5 sm:text-[12px]"
+            >
+              Masuk
+            </button>
+          )}
           <p className="mt-2.5 font-mono-tech text-[9.5px] text-[#6B7280] min-[390px]:text-[10px] sm:text-[11px]">
             WacaLaku © 2026
           </p>
