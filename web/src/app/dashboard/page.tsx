@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { signIn, signOut, useSession } from "next-auth/react";
+import { Archive, FileSpreadsheet, Upload } from "lucide-react";
 import { toast } from "sonner";
+import { CardCrosshairs } from "@/components/dashboard/card-crosshairs";
 import type { ColumnMapping, PdfExportSelection } from "@/core";
 import { computeComparison } from "@/core";
 import { ColumnMappingModal } from "@/components/column-mapping-modal";
@@ -19,7 +21,6 @@ import { ExportPdfModal } from "@/components/dashboard/export-pdf-modal";
 import type { DashboardTab } from "@/components/dashboard/types";
 import { useAuthConfig } from "@/components/providers";
 import {
-  getDemoWorkspace,
   readWorkspace,
   saveDemoWorkspace,
   saveUploadedWorkspace,
@@ -48,6 +49,7 @@ export default function DashboardPage() {
   const hasShownIntroRef = useRef(false);
 
   const [workspace, setWorkspace] = useState<StoredWorkspace | null>(null);
+  const [isHydrated, setIsHydrated] = useState(false);
   const [activeTab, setActiveTab] = useState<DashboardTab>("ringkasan");
   const [animateIntro, setAnimateIntro] = useState(true);
   const [grossMarginPct, setGrossMarginPct] = useState(50);
@@ -73,7 +75,8 @@ export default function DashboardPage() {
 
   useEffect(() => {
     const existing = readWorkspace();
-    setWorkspace(existing ?? getDemoWorkspace());
+    setWorkspace(existing);
+    setIsHydrated(true);
 
     workerRef.current = new AnalyticsWorkerClient();
     return () => {
@@ -226,7 +229,7 @@ export default function DashboardPage() {
     mapping: ColumnMapping,
     periodLabel: string
   ) => {
-    if (!selectedFile || !workerRef.current || !workspace) return;
+    if (!selectedFile || !workerRef.current) return;
 
     setIsAnalyzing(true);
     const toastId = toast.loading("Membersihkan data...");
@@ -239,7 +242,7 @@ export default function DashboardPage() {
         (label) => toast.loading(label, { id: toastId })
       );
 
-      if (uploadTarget === "baseline") {
+      if (uploadTarget === "baseline" && workspace) {
         const updated: StoredWorkspace = {
           ...workspace,
           isDemo: false,
@@ -287,18 +290,123 @@ export default function DashboardPage() {
     toast.success("Simulasi Oktober vs September 2026 aktif");
   };
 
+  if (!isHydrated) {
+    return (
+      <div className="min-h-screen bg-swiss-grid">
+        <div className="mx-auto max-w-6xl space-y-4 px-4 py-8 sm:px-6">
+          <div className="bento-card h-36 animate-pulse bg-white/80 p-4" />
+          <div className="bento-card h-72 animate-pulse bg-white/80" />
+        </div>
+      </div>
+    );
+  }
+
   if (!workspace) {
     return (
-      <div className="mx-auto max-w-6xl space-y-4 px-4 py-8 sm:px-6">
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div
-              key={i}
-              className="bento-card h-28 animate-pulse bg-white/70 p-4"
-            />
-          ))}
-        </div>
-        <div className="bento-card h-72 animate-pulse bg-white/70" />
+      <div className="min-h-screen bg-swiss-grid">
+        <DashboardNav
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
+          periodLabel="Belum ada data"
+          sourceLabel="Unggah file CSV atau Excel"
+          isDemo={false}
+          user={session?.user ?? null}
+          onUploadClick={() => openFilePicker("current")}
+          onSaveClick={() =>
+            toast.info("Unggah data transaksi dulu sebelum menyimpan laporan.")
+          }
+          onArchiveClick={handleOpenArchive}
+          onExportPdfClick={() =>
+            toast.info("Unggah data transaksi dulu sebelum ekspor PDF.")
+          }
+          onSignInClick={handleSignIn}
+          onSignOutClick={handleSignOut}
+        />
+
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".csv,.xlsx,.xls"
+          className="hidden"
+          onChange={(e) => handleFileSelected(e.target.files?.[0])}
+        />
+
+        <main className="mx-auto flex max-w-6xl flex-col items-center justify-center px-4 pb-28 pt-12 sm:px-6 md:pt-20">
+          <section className="bento-card relative w-full max-w-lg p-6 text-center sm:p-8">
+            <CardCrosshairs />
+            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-[2px] border border-[#E4E4E7] bg-[#F8F8FA] text-[#141519]">
+              <FileSpreadsheet className="h-5 w-5" />
+            </div>
+
+            <p className="mt-4 font-mono-tech text-[10.5px] uppercase tracking-[0.06em] text-[#7C3AED]">
+              00 / WORKSPACE KOSONG
+            </p>
+            <h1 className="mt-1.5 text-lg font-bold tracking-[-0.02em] text-[#141519] sm:text-xl">
+              Belum ada data transaksi
+            </h1>
+            <p className="mx-auto mt-2 max-w-sm text-xs leading-relaxed text-[#52525B] sm:text-[13px]">
+              Unggah file ekspor kasir (.csv, .xlsx, .xls) untuk mulai membaca
+              pola jam ramai, bundling menu, dan stok harian.
+            </p>
+
+            <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
+              <button
+                type="button"
+                onClick={() => openFilePicker("current")}
+                className="inline-flex h-10 items-center justify-center gap-2 rounded-[2px] bg-[#141519] px-5 text-xs font-medium text-white transition hover:bg-[#27272A]"
+              >
+                <Upload className="h-3.5 w-3.5" />
+                Unggah CSV / Excel
+              </button>
+
+              {isAuthenticated && (
+                <button
+                  type="button"
+                  onClick={handleOpenArchive}
+                  className="inline-flex h-10 items-center justify-center gap-2 rounded-[2px] border border-[#E4E4E7] bg-white px-4 text-xs font-medium text-[#141519] transition hover:bg-[#F8F8FA]"
+                >
+                  <Archive className="h-3.5 w-3.5" />
+                  Buka Arsip
+                </button>
+              )}
+            </div>
+
+            <div className="mt-5 border-t border-[#E4E4E7] pt-4">
+              <button
+                type="button"
+                onClick={handleLoadDemo}
+                className="font-mono-tech text-[11px] text-[#71717A] underline decoration-[#D4D4D8] underline-offset-4 transition hover:text-[#141519] hover:decoration-[#141519]"
+              >
+                Atau muat data simulasi (Demo)
+              </button>
+            </div>
+          </section>
+        </main>
+
+        <ColumnMappingModal
+          open={modalOpen}
+          fileName={selectedFile?.name ?? ""}
+          defaultPeriodLabel={inferPeriodLabel(selectedFile?.name ?? "")}
+          parsed={parsedPayload}
+          isSubmitting={isAnalyzing}
+          onClose={() => setModalOpen(false)}
+          onConfirm={handleConfirmMapping}
+        />
+
+        <ReportsArchiveModal
+          open={archiveModalOpen}
+          isAuthenticated={isAuthenticated}
+          authEnabled={authEnabled}
+          reports={archivedReports}
+          isLoading={isLoadingArchive}
+          deletingId={deletingReportId}
+          onClose={() => setArchiveModalOpen(false)}
+          onSignIn={handleSignIn}
+          onRefresh={() => void loadArchive()}
+          onOpenReport={handleOpenSavedAsCurrent}
+          onCompareReport={handleOpenSavedAsBaseline}
+          onDeleteReport={(id) => void handleDeleteReport(id)}
+        />
       </div>
     );
   }
